@@ -6,10 +6,17 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "appwrite:setup": "node --env-file=.env.local scripts/setup-appwrite.mjs",
+    "appwrite:grant-admin": "node --env-file=.env.local scripts/grant-store-admin.mjs",
+    "appwrite:seed-catalog": "node --env-file=.env.local scripts/seed-catalog.mjs",
+    "appwrite:publish-catalog": "node --env-file=.env.local scripts/publish-source-catalog.mjs"
   },
   "dependencies": {
+    "cloudinary": "^2.11.0",
     "next": "16.4.6",
+    "next-intl": "^4.16.2",
+    "node-appwrite": "^32.6.0",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
