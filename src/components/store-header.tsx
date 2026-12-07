@@ -4,6 +4,7 @@ import {getTranslations} from 'next-intl/server';
 import {CartLink} from '@/components/cart-context';
 import {LocaleSwitcher} from '@/components/locale-switcher';
 import {SocialLinks} from '@/components/social-links';
+import {getStoreLogoUrl} from '@/lib/site-branding';
 
 export async function StoreHeader({
   locale,
@@ -12,9 +13,10 @@ export async function StoreHeader({
   locale: string;
   surface?: 'default' | 'paper';
 }) {
-  const [t, books] = await Promise.all([
+  const [t, books, logoUrl] = await Promise.all([
     getTranslations('HomePage'),
-    getTranslations('Books')
+    getTranslations('Books'),
+    getStoreLogoUrl()
   ]);
 
   return (
@@ -22,7 +24,7 @@ export async function StoreHeader({
       <header className="store-header store-header-interior page-width">
         <Link className="store-brand" href={`/${locale}`} aria-label="Krabben Books">
           <Image
-            src="/krabben-books-horizontal.png"
+            src={logoUrl}
             alt="Krabben Books"
             width={7880}
             height={1865}
@@ -44,6 +46,16 @@ export async function StoreHeader({
             <Link href={`/${locale}/search?format=paperback`}>{t('paperbacks')}</Link>
             <Link href={`/${locale}/notebooks`}>{t('notebooks')}</Link>
             <Link href={`/${locale}/search?category=coloring`}>{t('coloringBooks')}</Link>
+            <Link href={`/${locale}/audiobooks`}>{t('audiobooksLink')}</Link>
+            <Link href={`/${locale}/journals`}>{t('journalsLink')}</Link>
+            <Link href={`/${locale}/workbooks`}>{t('workbooksLink')}</Link>
+            <Link href={`/${locale}/catalog`}>{t('catalogLink')}</Link>
+            <Link href={`/${locale}/categories`}>{t('categoriesLink')}</Link>
+            <Link href={`/${locale}/publishers`}>{t('publishersLink')}</Link>
+            <Link href={`/${locale}/authors`}>{t('authorsLink')}</Link>
+            <Link href={`/${locale}/collections`}>{t('collectionsLink')}</Link>
+            <Link href={`/${locale}/guides`}>{t('guidesLink')}</Link>
+            <Link href={`/${locale}/about`}>{t('aboutLink')}</Link>
           </nav>
         </details>
 

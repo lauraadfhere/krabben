@@ -57,8 +57,7 @@ export default async function AdminMediaPage({
           <Link href={`/${locale}/admin/settings`}>{t('settings')}</Link>
         </nav>
         <div className="portal-header-actions">
-          <Link className="portal-back-link" href={`/${locale}`}>{t('backToStore')}</Link>
-          <SignOutButton label={t('signOut')} />
+          <SignOutButton label={t('signOut')} iconOnly />
         </div>
       </header>
       <section className="dashboard-intro">

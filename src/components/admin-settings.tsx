@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import {useRouter} from 'next/navigation';
 import {FormEvent, useEffect, useState} from 'react';
 import {SignOutButton} from '@/components/auth-form';
 
@@ -9,8 +10,8 @@ type AdminSettingsMessages = {
   dashboardNavigation: string;
   dashboard: string;
   mediaLibrary: string;
+  managePages: string;
   settings: string;
-  backToStore: string;
   signOut: string;
   settingsTitle: string;
   settingsDescription: string;
@@ -25,40 +26,65 @@ type AdminSettingsMessages = {
   faviconSaved: string;
   faviconLoading: string;
   faviconError: string;
+  brandLogoTitle: string;
+  brandLogoHint: string;
+  brandLogoPreview: string;
+  brandLogoUpload: string;
+  brandLogoUploading: string;
+  brandLogoSave: string;
+  brandLogoSaving: string;
+  brandLogoUseDefault: string;
+  brandLogoSaved: string;
+  brandLogoLoading: string;
+  brandLogoError: string;
   fileError: string;
 };
 
 export function AdminSettings({
   locale,
-  messages
+  messages,
+  initialLogoUrl
 }: {
   locale: string;
   messages: AdminSettingsMessages;
+  initialLogoUrl: string;
 }) {
+  const router = useRouter();
   const [faviconUrl, setFaviconUrl] = useState('');
+  const [logoUrl, setLogoUrl] = useState('');
+  const [uploadingImage, setUploadingImage] = useState<'favicon' | 'logo' | null>(null);
+  const [savingImage, setSavingImage] = useState<'favicon' | 'logo' | null>(null);
+  const [savedImage, setSavedImage] = useState<'favicon' | 'logo' | null>(null);
   const [settingsState, setSettingsState] = useState<
     'loading' | 'ready' | 'uploading' | 'saving' | 'saved' | 'error'
   >('loading');
   const [error, setError] = useState('');
+  const [errorTarget, setErrorTarget] = useState<'settings' | 'favicon' | 'logo' | null>(null);
 
   useEffect(() => {
     let active = true;
     fetch('/api/admin/site-settings')
       .then(async (response) => {
-        const result = await response.json() as {faviconUrl?: string; error?: string};
-        if (!response.ok || typeof result.faviconUrl !== 'string') {
+        const result = await response.json() as {faviconUrl?: string; logoUrl?: string; error?: string};
+        if (
+          !response.ok ||
+          typeof result.faviconUrl !== 'string' ||
+          typeof result.logoUrl !== 'string'
+        ) {
           throw new Error(result.error ?? messages.faviconError);
         }
-        return result.faviconUrl;
+        return {faviconUrl: result.faviconUrl, logoUrl: result.logoUrl};
       })
-      .then((url) => {
+      .then((settings) => {
         if (!active) return;
-        setFaviconUrl(url);
+        setFaviconUrl(settings.faviconUrl);
+        setLogoUrl(settings.logoUrl);
         setSettingsState('ready');
       })
       .catch((caught: unknown) => {
         if (!active) return;
         setError(caught instanceof Error ? caught.message : messages.faviconError);
+        setErrorTarget('settings');
         setSettingsState('error');
       });
 
@@ -67,8 +93,11 @@ export function AdminSettings({
     };
   }, [messages.faviconError]);
 
-  async function uploadFavicon(file: File) {
+  async function uploadImage(file: File, kind: 'favicon' | 'logo') {
     setError('');
+    setErrorTarget(null);
+    setSavedImage(null);
+    setUploadingImage(kind);
     setSettingsState('uploading');
     try {
       const formData = new FormData();
@@ -78,33 +107,54 @@ export function AdminSettings({
       if (!response.ok || !result.asset?.url) {
         throw new Error(result.error ?? messages.fileError);
       }
-      setFaviconUrl(result.asset.url);
+      if (kind === 'favicon') setFaviconUrl(result.asset.url);
+      else setLogoUrl(result.asset.url);
       setSettingsState('ready');
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : messages.fileError);
+      setErrorTarget(kind);
       setSettingsState('error');
+    } finally {
+      setUploadingImage(null);
     }
   }
 
-  async function saveFavicon(event: FormEvent<HTMLFormElement>) {
+  async function saveImage(event: FormEvent<HTMLFormElement>, kind: 'favicon' | 'logo') {
     event.preventDefault();
     setError('');
+    setErrorTarget(null);
+    setSavedImage(null);
+    setSavingImage(kind);
     setSettingsState('saving');
+    const key = kind === 'favicon' ? 'faviconUrl' : 'logoUrl';
+    const value = kind === 'favicon' ? faviconUrl : logoUrl;
     try {
       const response = await fetch('/api/admin/site-settings', {
         method: 'PATCH',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({faviconUrl})
+        body: JSON.stringify({[key]: value})
       });
-      const result = await response.json() as {faviconUrl?: string; error?: string};
-      if (!response.ok || typeof result.faviconUrl !== 'string') {
-        throw new Error(result.error ?? messages.faviconError);
+      const result = await response.json() as {faviconUrl?: string; logoUrl?: string; error?: string};
+      if (
+        !response.ok ||
+        typeof result.faviconUrl !== 'string' ||
+        typeof result.logoUrl !== 'string'
+      ) {
+        throw new Error(result.error ?? (kind === 'favicon' ? messages.faviconError : messages.brandLogoError));
       }
       setFaviconUrl(result.faviconUrl);
+      setLogoUrl(result.logoUrl);
+      setSavedImage(kind);
       setSettingsState('saved');
+      if (kind === 'logo') router.refresh();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : messages.faviconError);
+      setError(caught instanceof Error
+        ? caught.message
+        : kind === 'favicon' ? messages.faviconError : messages.brandLogoError);
+      setErrorTarget(kind);
       setSettingsState('error');
+    } finally {
+      setSavingImage(null);
     }
   }
 
@@ -117,7 +167,7 @@ export function AdminSettings({
       <header className="portal-header admin-topbar">
         <Link className="portal-brand-logo admin-brand-logo" href={`/${locale}`} aria-label="Krabben Books">
           <Image
-            src="/krabben-books-horizontal.png"
+            src={initialLogoUrl}
             alt="Krabben Books"
             width={7880}
             height={1865}
@@ -127,17 +177,78 @@ export function AdminSettings({
         <nav className="admin-topbar-nav" aria-label={messages.dashboardNavigation}>
           <Link href={`/${locale}/admin`}>{messages.dashboard}</Link>
           <Link href={`/${locale}/admin/media`}>{messages.mediaLibrary}</Link>
+          <Link href={`/${locale}/admin/pages`}>{messages.managePages}</Link>
           <Link aria-current="page" href={`/${locale}/admin/settings`}>{messages.settings}</Link>
         </nav>
         <div className="portal-header-actions">
-          <Link className="portal-back-link" href={`/${locale}`}>{messages.backToStore}</Link>
-          <SignOutButton label={messages.signOut} />
+          <SignOutButton label={messages.signOut} iconOnly />
         </div>
       </header>
 
       <section className="dashboard-intro">
         <h1>{messages.settingsTitle}</h1>
         <p className="shelf-message">{messages.settingsDescription}</p>
+        {errorTarget === 'settings' && error && <p className="portal-error" role="alert">{error}</p>}
+      </section>
+
+      <section className="dashboard-section admin-favicon-settings admin-brand-settings">
+        <h2>{messages.brandLogoTitle}</h2>
+        <p>{messages.brandLogoHint}</p>
+
+        <div className="admin-favicon-preview-row">
+          <Image
+            className="admin-brand-logo-preview"
+            src={logoUrl || '/krabben-books-horizontal.png'}
+            alt={messages.brandLogoPreview}
+            width={220}
+            height={64}
+            unoptimized
+          />
+          <span>{messages.brandLogoPreview}</span>
+        </div>
+
+        {settingsState === 'loading' && (
+          <p className="shelf-message" role="status">{messages.brandLogoLoading}</p>
+        )}
+        {errorTarget === 'logo' && error && <p className="portal-error" role="alert">{error}</p>}
+        {savedImage === 'logo' && (
+          <p className="dashboard-notice" role="status">{messages.brandLogoSaved}</p>
+        )}
+
+        <form className="admin-favicon-form" onSubmit={(event) => void saveImage(event, 'logo')}>
+          <label className="portal-primary-button media-upload-button admin-favicon-upload">
+            {uploadingImage === 'logo' ? messages.brandLogoUploading : messages.brandLogoUpload}
+            <input
+              accept="image/png,image/jpeg,image/webp"
+              disabled={isBusy}
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                if (file) void uploadImage(file, 'logo');
+                event.currentTarget.value = '';
+              }}
+              type="file"
+            />
+          </label>
+          <div className="admin-favicon-actions">
+            <button
+              className="portal-secondary-button"
+              disabled={isBusy || !logoUrl}
+              onClick={() => {
+                setError('');
+                setErrorTarget(null);
+                setSavedImage(null);
+                setLogoUrl('');
+                setSettingsState('ready');
+              }}
+              type="button"
+            >
+              {messages.brandLogoUseDefault}
+            </button>
+            <button className="portal-primary-button" disabled={isBusy || savedImage === 'logo'} type="submit">
+              {savingImage === 'logo' ? messages.brandLogoSaving : messages.brandLogoSave}
+            </button>
+          </div>
+        </form>
       </section>
 
       <section className="dashboard-section admin-favicon-settings">
@@ -159,20 +270,20 @@ export function AdminSettings({
         {settingsState === 'loading' && (
           <p className="shelf-message" role="status">{messages.faviconLoading}</p>
         )}
-        {error && <p className="portal-error" role="alert">{error}</p>}
-        {settingsState === 'saved' && (
+        {errorTarget === 'favicon' && error && <p className="portal-error" role="alert">{error}</p>}
+        {savedImage === 'favicon' && (
           <p className="dashboard-notice" role="status">{messages.faviconSaved}</p>
         )}
 
-        <form className="admin-favicon-form" onSubmit={saveFavicon}>
+        <form className="admin-favicon-form" onSubmit={(event) => void saveImage(event, 'favicon')}>
           <label className="portal-primary-button media-upload-button admin-favicon-upload">
-            {settingsState === 'uploading' ? messages.faviconUploading : messages.faviconUpload}
+            {uploadingImage === 'favicon' ? messages.faviconUploading : messages.faviconUpload}
             <input
               accept="image/png,image/jpeg,image/webp"
               disabled={isBusy}
               onChange={(event) => {
                 const file = event.currentTarget.files?.[0];
-                if (file) void uploadFavicon(file);
+                if (file) void uploadImage(file, 'favicon');
                 event.currentTarget.value = '';
               }}
               type="file"
@@ -184,6 +295,8 @@ export function AdminSettings({
               disabled={isBusy || !faviconUrl}
               onClick={() => {
                 setError('');
+                setErrorTarget(null);
+                setSavedImage(null);
                 setFaviconUrl('');
                 setSettingsState('ready');
               }}
@@ -193,10 +306,10 @@ export function AdminSettings({
             </button>
             <button
               className="portal-primary-button"
-              disabled={isBusy || settingsState === 'saved'}
+              disabled={isBusy || savedImage === 'favicon'}
               type="submit"
             >
-              {settingsState === 'saving' ? messages.faviconSaving : messages.faviconSave}
+              {savingImage === 'favicon' ? messages.faviconSaving : messages.faviconSave}
             </button>
           </div>
         </form>

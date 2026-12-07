@@ -2,6 +2,13 @@ import type {Metadata} from 'next';
 import {AppwriteException} from 'node-appwrite';
 import {getTranslations, setRequestLocale} from 'next-intl/server';
 import {BookPreview} from '@/components/book-preview';
+import {JsonLd} from '@/components/catalog/json-ld';
+import {productHref} from '@/components/catalog/product-card';
+import {ProductDetails, ProductSidebar, RelatedProducts, productJsonLd} from '@/components/catalog/product-discovery';
+import {ProductViewTracker, RecentlyViewed} from '@/components/catalog/recently-viewed';
+import {ExperienceRating, ProductCommunity} from '@/components/product-community';
+import {getCatalogSnapshot} from '@/lib/catalog/repository';
+import {relatedProducts} from '@/lib/catalog/search';
 import {StoreHeader} from '@/components/store-header';
 import {
   AppwriteConfigurationError,
@@ -10,7 +17,7 @@ import {
 } from '@/lib/appwrite/server';
 import {demoBooks} from '@/lib/store/demo-books';
 import type {BookDocument} from '@/lib/store/types';
-import {createPageMetadata} from '@/lib/seo';
+import {createPageMetadata, SITE_URL} from '@/lib/seo';
 
 type BookPageProps = {
   params: Promise<{locale: string; bookId: string}>;
@@ -19,6 +26,22 @@ type BookPageProps = {
 export async function generateMetadata({params}: BookPageProps): Promise<Metadata> {
   const {locale, bookId} = await params;
   const t = await getTranslations({locale, namespace: 'BookPreview'});
+  const product = (await getCatalogSnapshot()).products.find((item) => item.id === bookId);
+  if (product && !product.isDemo) {
+    const description = product.seoDescription || product.shortDescription || product.description;
+    const metadata = createPageMetadata({
+      locale,
+      path: `/books/${encodeURIComponent(bookId)}`,
+      title: product.seoTitle || `${product.title}${product.authorName ? ` – ${product.authorName}` : ''}`,
+      description: `${description.slice(0, 155)}${description.length > 155 ? '…' : ''}`,
+      keywords: [product.title, product.authorName, product.publisher?.name ?? '', ...product.tags].filter(Boolean)
+    });
+    if (product.coverUrl) {
+      metadata.openGraph = {...metadata.openGraph, images: [{url: product.coverUrl, alt: product.coverAlt}]};
+      metadata.twitter = {...metadata.twitter, images: [product.coverUrl]};
+    }
+    return metadata;
+  }
   let book: Pick<BookDocument, 'title' | 'author' | 'description'> | null = null;
   let isDemo = false;
 
@@ -69,15 +92,36 @@ export async function generateMetadata({params}: BookPageProps): Promise<Metadat
 export default async function BookPage({params}: BookPageProps) {
   const {locale, bookId} = await params;
   setRequestLocale(locale);
-  const t = await getTranslations('BookPreview');
+  const [t, discoveryT, snapshot] = await Promise.all([
+    getTranslations('BookPreview'),
+    getTranslations('Discovery'),
+    getCatalogSnapshot()
+  ]);
+  const product = snapshot.products.find((item) => item.id === bookId) ?? null;
+  const url = `${SITE_URL}/${locale}/books/${encodeURIComponent(bookId)}`;
 
   return (
     <>
       <StoreHeader locale={locale} />
+      {product && !product.isDemo && <JsonLd data={productJsonLd(product, url, SITE_URL)} />}
+      {product && (
+        <ProductViewTracker
+          product={{
+            id: product.id,
+            title: product.title,
+            author: product.authorName,
+            coverUrl: product.coverUrl,
+            href: productHref(locale, product)
+          }}
+        />
+      )}
       <BookPreview
         key={bookId}
         bookId={bookId}
         locale={locale}
+        sidebarSlot={product ? <ProductSidebar product={product} locale={locale} /> : undefined}
+        contentSlot={product ? <ProductDetails product={product} locale={locale} /> : undefined}
+        communitySlot={<ProductCommunity bookId={bookId} locale={locale} isDemo={product?.isDemo === true || bookId.startsWith('demo-')} />}
         appwrite={{
           endpoint: appwriteConfig.endpoint,
           projectId: appwriteConfig.projectId,
@@ -138,6 +182,7 @@ export default async function BookPage({params}: BookPageProps) {
           reviewValidation: t('reviewValidation'),
           bookGroups: t('bookGroups'),
           bundle: t('bundle'),
+          visitBundle: t('visitBundle'),
           series: t('series'),
           groupsUnavailable: t('groupsUnavailable'),
           similarBooks: t('similarBooks'),
@@ -145,6 +190,9 @@ export default async function BookPage({params}: BookPageProps) {
           bookVideo: t('bookVideo')
         }}
       />
+      {product && <RelatedProducts products={relatedProducts(snapshot, product)} locale={locale} />}
+      <RecentlyViewed title={discoveryT('recentlyViewed')} clearLabel={discoveryT('clearHistory')} excludeId={bookId} />
+      <div className="page-width"><ExperienceRating /></div>
     </>
   );
 }

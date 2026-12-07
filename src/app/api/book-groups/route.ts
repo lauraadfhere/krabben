@@ -34,6 +34,7 @@ export async function GET(request: Request) {
         name: group.name,
         kind: group.kind,
         description: group.description,
+        coverUrl: group.coverUrl,
         books: group.bookIds.flatMap((id) => {
           const book = booksById.get(id);
           return book ? [{$id: book.$id, title: book.title, author: book.author}] : [];

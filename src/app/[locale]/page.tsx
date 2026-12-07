@@ -2,12 +2,14 @@ import Image from 'next/image';
 import type {Metadata} from 'next';
 import {getTranslations, setRequestLocale} from 'next-intl/server';
 import {BookShelf} from '@/components/book-shelf';
+import {HomeDiscovery} from '@/components/catalog/home-discovery';
 import {CartLink} from '@/components/cart-context';
 import {LocaleSwitcher} from '@/components/locale-switcher';
 import {SocialLinks} from '@/components/social-links';
 import {routing} from '@/i18n/routing';
 import {appwriteConfig} from '@/lib/appwrite/server';
 import {createPageMetadata} from '@/lib/seo';
+import {getStoreLogoUrl} from '@/lib/site-branding';
 
 type HomePageProps = {
   params: Promise<{locale: string}>;
@@ -43,21 +45,22 @@ export async function generateMetadata({
 export default async function HomePage({params}: HomePageProps) {
   const {locale} = await params;
   setRequestLocale(locale);
-  const [t, booksT] = await Promise.all([
+  const [t, booksT, logoUrl] = await Promise.all([
     getTranslations('HomePage'),
-    getTranslations('Books')
+    getTranslations('Books'),
+    getStoreLogoUrl()
   ]);
 
   return (
     <>
-      <section className="storefront-hero" aria-labelledby="hero-title">
-        <div className="delivery-bar">
-          <svg aria-hidden="true" viewBox="0 0 16 16">
-            <path d="m3.3 8.2 2.8 2.7 6.6-6" fill="none" stroke="currentColor" strokeWidth="2" />
-          </svg>
-          <span>{t('deliveryNotice')}</span>
-        </div>
+      <div className="delivery-bar">
+        <svg aria-hidden="true" viewBox="0 0 16 16">
+          <path d="m3.3 8.2 2.8 2.7 6.6-6" fill="none" stroke="currentColor" strokeWidth="2" />
+        </svg>
+        <span>{t('deliveryNotice')}</span>
+      </div>
 
+      <div className="store-header-wrap homepage-header-wrap">
         <div className="page-width">
           <header className="store-header homepage-header">
             <nav className="category-navigation" aria-label={t('categoryNavigation')}>
@@ -65,6 +68,9 @@ export default async function HomePage({params}: HomePageProps) {
               <a href={`/${locale}/search?format=paperback`}>{t('paperbacks')}</a>
               <a href={`/${locale}/notebooks`}>{t('notebooks')}</a>
               <a href={`/${locale}/search?category=coloring`}>{t('coloringBooks')}</a>
+              <a href={`/${locale}/catalog`}>{t('catalogLink')}</a>
+              <a href={`/${locale}/collections`}>{t('collectionsLink')}</a>
+              <a href={`/${locale}/guides`}>{t('guidesLink')}</a>
             </nav>
 
             <div className="header-actions">
@@ -91,11 +97,15 @@ export default async function HomePage({params}: HomePageProps) {
               </div>
             </div>
           </header>
+        </div>
+      </div>
 
+      <section className="storefront-hero" aria-labelledby="hero-title">
+        <div className="page-width">
           <div className="hero-content">
             <Image
               className="hero-logo"
-              src="/krabben-books-horizontal.png"
+              src={logoUrl}
               alt="Krabben Books"
               width={7880}
               height={1865}
@@ -185,6 +195,8 @@ export default async function HomePage({params}: HomePageProps) {
           }}
         />
       </main>
+
+      <HomeDiscovery locale={locale} />
 
       <section className="home-discovery-section page-width" aria-labelledby="home-discovery-title">
         <div className="home-discovery-heading">

@@ -10,22 +10,37 @@
     "appwrite:setup": "node --env-file=.env.local scripts/setup-appwrite.mjs",
     "appwrite:grant-admin": "node --env-file=.env.local scripts/grant-store-admin.mjs",
     "appwrite:seed-catalog": "node --env-file=.env.local scripts/seed-catalog.mjs",
-    "appwrite:publish-catalog": "node --env-file=.env.local scripts/publish-source-catalog.mjs"
+    "appwrite:publish-catalog": "node --env-file=.env.local scripts/publish-source-catalog.mjs",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "vite build",
+    "start:vinext": "vite preview",
+    "deploy:vinext": "node scripts/deploy-cloudflare.mjs"
   },
   "dependencies": {
+    "@vinext/cloudflare": "latest",
     "cloudinary": "^2.11.0",
     "next": "16.4.6",
     "next-intl": "^4.16.2",
     "node-appwrite": "^32.6.0",
-    "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-server-dom-webpack": "latest",
+    "sanitize-html": "^2.18.2",
+    "vinext": "latest"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0-rc.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/sanitize-html": "^2.16.2",
+    "@vitejs/plugin-react": "latest",
+    "@vitejs/plugin-rsc": "latest",
+    "cf": "latest",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
-    "typescript": "^5"
-  }
+    "typescript": "^5",
+    "vite": "8.3.0"
+  },
+  "type": "module"
 }

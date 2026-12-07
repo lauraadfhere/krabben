@@ -39,6 +39,7 @@ type AccountMessages = {
   download: string;
   savedBooks: string;
   savedBooksEmpty: string;
+  viewSavedBook: string;
   removeSavedBook: string;
   adminDashboard: string;
 };
@@ -170,15 +171,9 @@ export function AccountDashboard({
           <div className="portal-header-actions">
             {isAdmin && (
               <Link
-                aria-label={messages.adminDashboard}
                 className="account-admin-link"
                 href={`/${locale}/admin`}
-                title={messages.adminDashboard}
               >
-                <svg aria-hidden="true" viewBox="0 0 24 24">
-                  <path d="M12 3.5 19 6v5.2c0 4.2-2.8 7.6-7 9.3-4.2-1.7-7-5.1-7-9.3V6l7-2.5Z" />
-                  <path d="m9 11.5 2 2 4-4" />
-                </svg>
                 <span>{messages.adminDashboard}</span>
               </Link>
             )}
@@ -269,17 +264,25 @@ export function AccountDashboard({
             <ul className="saved-books-list">
               {savedBooks.map((book) => (
                 <li key={book.bookId}>
-                  <div>
-                    <Link href={`/${locale}/books/${encodeURIComponent(book.bookId)}`}>{book.title}</Link>
+                  <div className="saved-book-details">
+                    <strong>{book.title}</strong>
                     <span>{book.author}</span>
                   </div>
-                  <button
-                    className="saved-book-remove"
-                    onClick={() => removeBook(book.bookId)}
-                    type="button"
-                  >
-                    {messages.removeSavedBook}
-                  </button>
+                  <div className="saved-book-actions">
+                    <Link
+                      className="saved-book-view-link"
+                      href={`/${locale}/books/${encodeURIComponent(book.bookId)}`}
+                    >
+                      {messages.viewSavedBook}
+                    </Link>
+                    <button
+                      className="saved-book-remove"
+                      onClick={() => removeBook(book.bookId)}
+                      type="button"
+                    >
+                      {messages.removeSavedBook}
+                    </button>
+                  </div>
                 </li>
               ))}
             </ul>

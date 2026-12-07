@@ -8,6 +8,9 @@ import {coverImageUrl} from '@/lib/store/types';
 import {AddToCartButton} from '@/components/add-to-cart-button';
 import {useCurrency} from '@/components/currency-context';
 import {Loader} from '@/components/loader';
+import {useTranslations} from 'next-intl';
+import {RatingStars} from '@/components/rating-stars';
+import {SaveForLaterButton} from '@/components/save-for-later-button';
 
 type BookShelfProps = {
   locale: string;
@@ -92,6 +95,8 @@ function matchesHomeSection(book: CatalogBook, category: string) {
 
 function BookCard({book, locale, appwrite, labels, compact = false}: BookCardProps) {
   const {formatPrice} = useCurrency();
+  const bookT = useTranslations('BookPreview');
+  const communityT = useTranslations('Community');
   const coverUrl = book.coverUrl || (book.coverFileId
     ? coverImageUrl(
       book.coverFileId,
@@ -139,9 +144,34 @@ function BookCard({book, locale, appwrite, labels, compact = false}: BookCardPro
         {compact && book.isDemo && <span className="book-demo-badge">{labels.demoPreview}</span>}
         <h3><Link href={`/${locale}/books/${book.$id}`}>{book.title}</Link></h3>
         <p className="book-author">{book.author}</p>
+        <div className="card-meta-row">
+          <RatingStars
+            average={book.ratingAverage}
+            count={book.ratingCount}
+            label={communityT('averageLabel', {value: String(book.ratingAverage ?? '')})}
+            countLabel={communityT('ratingCount', {count: book.ratingCount ?? 0})}
+          />
+          {!book.isDemo && (
+            <SaveForLaterButton
+              iconOnly
+              bookId={book.$id}
+              title={book.title}
+              author={book.author}
+              labels={{save: bookT('saveForLater'), remove: bookT('removeFromSaved')}}
+            />
+          )}
+        </div>
         {!compact && (
           <>
-            <p className="book-description">{book.description}</p>
+            {book.categories.some((category) => ['notebook', 'notebooks'].includes(category)) &&
+            book.richDescriptionHtml ? (
+              <div
+                className="book-rich-description book-card-rich-description"
+                dangerouslySetInnerHTML={{__html: book.richDescriptionHtml}}
+              />
+            ) : (
+              <p className="book-description">{book.description}</p>
+            )}
             {book.categories?.length > 0 && (
               <ul className="book-category-list">
                 {book.categories.slice(0, 3).map((category) => (

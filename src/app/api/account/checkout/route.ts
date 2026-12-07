@@ -1,3 +1,4 @@
+import {after} from 'next/server';
 import {randomBytes} from 'node:crypto';
 import {AppwriteException, ID, Query} from 'node-appwrite';
 import {
@@ -8,6 +9,7 @@ import {
   requireUser,
   sameOrigin
 } from '@/lib/appwrite/server';
+import {sendOrderConfirmationEmail} from '@/lib/email/oqumail';
 import type {BookDocument} from '@/lib/store/types';
 import {parseRetailerLinks} from '@/lib/store/types';
 
@@ -18,6 +20,7 @@ type CheckoutInput = {
   shippingCity?: unknown;
   shippingPostalCode?: unknown;
   shippingCountry?: unknown;
+  locale?: unknown;
 };
 
 function isText(value: unknown, maxLength: number): value is string {
@@ -234,6 +237,23 @@ export async function POST(request: Request) {
       }
       throw error;
     }
+
+    const locale = input.locale === 'fr' || input.locale === 'ar' ? input.locale : 'en';
+    // Sent after the response so a slow email provider never delays checkout.
+    after(() => sendOrderConfirmationEmail({
+      email: user.email,
+      name: user.name || user.email,
+      locale,
+      orderNumber: order.orderNumber,
+      currency,
+      subtotalMinor,
+      items: orderLines.map(({book, quantity, lineTotalMinor}) => ({
+        title: book.title,
+        format: book.format,
+        quantity,
+        lineTotalMinor
+      }))
+    }));
 
     return Response.json({orderNumber: order.orderNumber}, {status: 201});
   } catch (error) {

@@ -8,6 +8,8 @@ import {
   sameOrigin
 } from '@/lib/appwrite/server';
 import type {BookDocument, BookGroupDocument} from '@/lib/store/types';
+import {normalizeCloudinaryImageUrl} from '@/lib/store/types';
+import {normalizeBundleVideoUrl, sanitizeBundleContent} from '@/lib/bundle-content';
 
 export async function GET(request: Request) {
   const user = await requireUser(request, true);
@@ -42,6 +44,9 @@ export async function POST(request: Request) {
     name?: unknown;
     kind?: unknown;
     description?: unknown;
+    contentHtml?: unknown;
+    coverUrl?: unknown;
+    videoUrl?: unknown;
     bookIds?: unknown;
     status?: unknown;
   };
@@ -56,6 +61,9 @@ export async function POST(request: Request) {
 
   const name = typeof input.name === 'string' ? input.name.trim() : '';
   const description = typeof input.description === 'string' ? input.description.trim() : '';
+  const contentHtml = input.contentHtml === undefined ? '' : sanitizeBundleContent(input.contentHtml);
+  const coverUrl = normalizeCloudinaryImageUrl(input.coverUrl);
+  const videoUrl = normalizeBundleVideoUrl(input.videoUrl);
   const bookIds = Array.isArray(input.bookIds)
     ? [...new Set(input.bookIds.filter((id): id is string =>
       typeof id === 'string' && /^[A-Za-z0-9_-]{1,36}$/.test(id)
@@ -63,6 +71,7 @@ export async function POST(request: Request) {
     : [];
   if (
     !name || name.length > 256 || !description || description.length > 2000 ||
+    contentHtml === null || coverUrl === null || videoUrl === null ||
     (input.kind !== 'bundle' && input.kind !== 'series') ||
     (input.status !== 'draft' && input.status !== 'published') ||
     !Array.isArray(input.bookIds) || bookIds.length < 2 || bookIds.length > 30 ||
@@ -90,6 +99,9 @@ export async function POST(request: Request) {
         name,
         kind: input.kind,
         description,
+        contentHtml,
+        coverUrl,
+        videoUrl,
         bookIds,
         status: input.status,
         createdBy: user.$id

@@ -3,6 +3,7 @@ import {redirect} from 'next/navigation';
 import {AdminSettings} from '@/components/admin-settings';
 import {SignOutButton} from '@/components/auth-form';
 import {getCurrentUser, storeAdminLabel} from '@/lib/appwrite/server';
+import {getStoreLogoUrl} from '@/lib/site-branding';
 import {routing} from '@/i18n/routing';
 
 export function generateStaticParams() {
@@ -17,9 +18,10 @@ export default async function AdminSettingsPage({
   const {locale} = await params;
   setRequestLocale(locale);
 
-  const [user, t] = await Promise.all([
+  const [user, t, logoUrl] = await Promise.all([
     getCurrentUser(),
-    getTranslations('Admin')
+    getTranslations('Admin'),
+    getStoreLogoUrl()
   ]);
   if (!user) redirect(`/${locale}/admin/access`);
 
@@ -41,12 +43,13 @@ export default async function AdminSettingsPage({
   return (
     <AdminSettings
       locale={locale}
+      initialLogoUrl={logoUrl}
       messages={{
         dashboardNavigation: t('dashboardNavigation'),
         dashboard: t('dashboard'),
         mediaLibrary: t('mediaLibrary'),
         settings: t('settings'),
-        backToStore: t('backToStore'),
+        managePages: t('managePages'),
         signOut: t('signOut'),
         settingsTitle: t('settingsTitle'),
         settingsDescription: t('settingsDescription'),
@@ -61,6 +64,17 @@ export default async function AdminSettingsPage({
         faviconSaved: t('faviconSaved'),
         faviconLoading: t('faviconLoading'),
         faviconError: t('faviconError'),
+        brandLogoTitle: t('brandLogoTitle'),
+        brandLogoHint: t('brandLogoHint'),
+        brandLogoPreview: t('brandLogoPreview'),
+        brandLogoUpload: t('brandLogoUpload'),
+        brandLogoUploading: t('brandLogoUploading'),
+        brandLogoSave: t('brandLogoSave'),
+        brandLogoSaving: t('brandLogoSaving'),
+        brandLogoUseDefault: t('brandLogoUseDefault'),
+        brandLogoSaved: t('brandLogoSaved'),
+        brandLogoLoading: t('brandLogoLoading'),
+        brandLogoError: t('brandLogoError'),
         fileError: t('fileError')
       }}
     />

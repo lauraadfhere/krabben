@@ -1,5 +1,7 @@
+import {after} from 'next/server';
 import {Account, AppwriteException, ID} from 'node-appwrite';
 import {cookies} from 'next/headers';
+import {sendWelcomeEmail} from '@/lib/email/oqumail';
 import {
   createAdminClient,
   createPublicClient,
@@ -12,6 +14,7 @@ type Registration = {
   name?: unknown;
   email?: unknown;
   password?: unknown;
+  locale?: unknown;
 };
 
 export async function POST(request: Request) {
@@ -32,6 +35,7 @@ export async function POST(request: Request) {
   const name = typeof input.name === 'string' ? input.name.trim() : '';
   const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : '';
   const password = typeof input.password === 'string' ? input.password : '';
+  const locale = input.locale === 'fr' || input.locale === 'ar' ? input.locale : 'en';
 
   if (!name || name.length > 128 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
       password.length < 8 || password.length > 256) {
@@ -47,6 +51,8 @@ export async function POST(request: Request) {
     await account.create(ID.unique(), email, password, name);
     const session = await new Account(createAdminClient()).createEmailPasswordSession(email, password);
     (await cookies()).set(sessionCookieName, session.secret, sessionCookieOptions());
+    // Sent after the response so a slow email provider never delays sign-up.
+    after(() => sendWelcomeEmail({email, name, locale}));
     return Response.json({ok: true}, {status: 201});
   } catch (error) {
     if (error instanceof AppwriteException && error.code === 409) {

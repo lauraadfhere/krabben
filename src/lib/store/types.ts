@@ -1,7 +1,13 @@
 import type {Models} from 'node-appwrite';
 
 export type BookFormat = 'ebook' | 'paperback';
-export type BookStatus = 'draft' | 'published';
+export type BookStatus =
+  | 'draft'
+  | 'pending_review'
+  | 'approved'
+  | 'published'
+  | 'rejected'
+  | 'archived';
 export type OrderStatus =
   | 'pending'
   | 'paid'
@@ -25,6 +31,7 @@ export type BookDocument = Models.Document & {
   author: string;
   format: BookFormat;
   description: string;
+  richDescriptionHtml?: string;
   coverFileId: string;
   coverUrl?: string;
   ebookFileId: string;
@@ -41,6 +48,37 @@ export type BookDocument = Models.Document & {
   status: BookStatus;
   featured: boolean;
   createdBy: string;
+  subtitle?: string;
+  productType?: string | null;
+  shortDescription?: string;
+  keyFeatures?: string[];
+  audience?: string;
+  ageMin?: number | null;
+  ageMax?: number | null;
+  readingLevel?: string | null;
+  learningLanguage?: string;
+  publicationDate?: string | null;
+  publisherId?: string;
+  authorIds?: string[];
+  categoryIds?: string[];
+  tags?: string[];
+  series?: string;
+  seriesNumber?: number | null;
+  editorialBadge?: string | null;
+  sponsored?: boolean;
+  coverAlt?: string;
+  rightsStatus?: string | null;
+  rightsSource?: string;
+  scheduledPublishAt?: string | null;
+  seoTitle?: string;
+  seoDescription?: string;
+  publishedAt?: string | null;
+  lastReviewedAt?: string | null;
+  editionFormats?: string[];
+  interiorTypes?: string[];
+  bindingTypes?: string[];
+  samplePermission?: string | null;
+  sampleHtml?: string;
 };
 
 export type BookReviewDocument = Models.Document & {
@@ -57,6 +95,9 @@ export type BookGroupDocument = Models.Document & {
   name: string;
   kind: BookGroupKind;
   description: string;
+  contentHtml?: string;
+  coverUrl?: string;
+  videoUrl?: string;
   bookIds: string[];
   status: BookGroupStatus;
   createdBy: string;
@@ -69,6 +110,7 @@ export type CatalogBook = Pick<
   | 'author'
   | 'format'
   | 'description'
+  | 'richDescriptionHtml'
   | 'coverFileId'
   | 'priceMinor'
   | 'currency'
@@ -84,6 +126,8 @@ export type CatalogBook = Pick<
   pricePending?: boolean;
   featured?: boolean;
   isDemo?: boolean;
+  ratingAverage?: number;
+  ratingCount?: number;
 };
 
 export type PublicBookReview = Pick<
@@ -93,7 +137,7 @@ export type PublicBookReview = Pick<
 
 export type PublicBookGroup = Pick<
   BookGroupDocument,
-  '$id' | 'name' | 'kind' | 'description'
+  '$id' | 'name' | 'kind' | 'description' | 'coverUrl'
 > & {
   books: Array<Pick<CatalogBook, '$id' | 'title' | 'author'>>;
 };

@@ -53,7 +53,8 @@ export function AuthForm({locale, audience, messages, returnTo}: AuthFormProps) 
         body: JSON.stringify({
           name: formData.get('name'),
           email: formData.get('email'),
-          password: formData.get('password')
+          password: formData.get('password'),
+          locale
         })
       });
 
@@ -156,7 +157,7 @@ export function AuthForm({locale, audience, messages, returnTo}: AuthFormProps) 
   );
 }
 
-export function SignOutButton({label}: {label: string}) {
+export function SignOutButton({label, iconOnly}: {label: string; iconOnly?: boolean}) {
   const router = useRouter();
   const [error, setError] = useState('');
 
@@ -172,7 +173,21 @@ export function SignOutButton({label}: {label: string}) {
 
   return (
     <span className="sign-out-wrap">
-      <button className="portal-secondary-button" onClick={signOut} type="button">{label}</button>
+      <button
+        aria-label={iconOnly ? label : undefined}
+        className={iconOnly ? 'admin-icon-button' : 'portal-secondary-button'}
+        onClick={signOut}
+        title={iconOnly ? label : undefined}
+        type="button"
+      >
+        {iconOnly ? (
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+        ) : label}
+      </button>
       {error && <span className="portal-error" role="alert">{error}</span>}
     </span>
   );

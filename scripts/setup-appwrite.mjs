@@ -3,9 +3,17 @@ import {
   Client,
   Databases,
   Permission,
+  Query,
   Role,
   Storage
 } from 'node-appwrite';
+import {
+  bookDiscoveryFields,
+  bookDiscoveryIndexes,
+  bookWorkflowStatuses,
+  catalogEntities,
+  systemCollections
+} from '../src/lib/catalog/entities.ts';
 
 const endpoint = process.env.APPWRITE_ENDPOINT;
 const projectId = process.env.APPWRITE_PROJECT_ID;
@@ -17,6 +25,7 @@ const bookGroupsId = process.env.APPWRITE_BOOK_GROUPS_COLLECTION_ID ?? 'book-gro
 const ordersId = process.env.APPWRITE_ORDERS_COLLECTION_ID ?? 'orders';
 const orderItemsId = process.env.APPWRITE_ORDER_ITEMS_COLLECTION_ID ?? 'order-items';
 const siteSettingsId = process.env.APPWRITE_SITE_SETTINGS_COLLECTION_ID ?? 'site-settings';
+const sitePagesId = process.env.APPWRITE_SITE_PAGES_COLLECTION_ID ?? 'site-pages';
 
 if (!endpoint || !projectId || !apiKey) {
   throw new Error('Set APPWRITE_ENDPOINT, APPWRITE_PROJECT_ID and APPWRITE_API_KEY in .env.local first.');
@@ -42,6 +51,53 @@ await ensureResource(
   () => databases.create(databaseId, 'Krabben Bookstore')
 );
 
+// Maps a catalog FieldDef (src/lib/catalog/entities.ts) to an Appwrite attribute.
+// Application-level validation enforces `required`, so attributes stay optional
+// in Appwrite and existing documents remain valid after a schema upgrade.
+function fieldToAttribute(field) {
+  const base = {key: field.key, required: false};
+  switch (field.type) {
+    case 'number':
+      return {...base, type: field.float ? 'float' : 'integer', min: field.min, max: field.max};
+    case 'boolean':
+      return {...base, type: 'boolean'};
+    case 'select':
+      return {...base, type: 'enum', elements: [...field.options]};
+    case 'datetime':
+      return {...base, type: 'datetime'};
+    case 'refs':
+      return {...base, type: 'string', size: 36, array: true};
+    case 'list':
+      return {...base, type: 'string', size: field.max ?? 200, array: true};
+    case 'ref':
+      return {...base, type: 'string', size: 36};
+    case 'url':
+    case 'image':
+      return {...base, type: 'string', size: 2048};
+    case 'email':
+      return {...base, type: 'string', size: 320};
+    case 'html':
+      return {...base, type: 'string', size: Math.max(field.max ?? 20000, 16384)};
+    default:
+      return {...base, type: 'string', size: field.max ?? 256};
+  }
+}
+
+const catalogCollections = [
+  ...Object.values(catalogEntities).map((entity) => ({
+    id: process.env[`APPWRITE_${entity.collectionId.toUpperCase().replaceAll('-', '_')}_COLLECTION_ID`] ?? entity.collectionId,
+    name: entity.name,
+    attributes: entity.fields.map(fieldToAttribute),
+    indexes: entity.indexes
+  })),
+  ...systemCollections.map((collection) => ({
+    id: process.env[`APPWRITE_${collection.collectionId.toUpperCase().replaceAll('-', '_')}_COLLECTION_ID`] ?? collection.collectionId,
+    name: collection.name,
+    attributes: collection.fields.map(fieldToAttribute),
+    indexes: collection.indexes
+  }))
+];
+
 const collections = [
   {
     id: booksId,
@@ -52,6 +108,7 @@ const collections = [
       {type: 'string', key: 'author', size: 160, required: true},
       {type: 'enum', key: 'format', elements: ['ebook', 'paperback'], required: true},
       {type: 'string', key: 'description', size: 4000, required: true},
+      {type: 'string', key: 'richDescriptionHtml', size: 16384, required: false},
       {type: 'string', key: 'coverFileId', size: 36, required: false},
       {type: 'string', key: 'coverUrl', size: 2048, required: false},
       {type: 'string', key: 'ebookFileId', size: 36, required: false},
@@ -65,13 +122,15 @@ const collections = [
       {type: 'string', key: 'retailerLinks', size: 2200, required: false, array: true},
       {type: 'string', key: 'galleryFileIds', size: 36, required: false, array: true},
       {type: 'integer', key: 'stockQuantity', min: 0, required: true},
-      {type: 'enum', key: 'status', elements: ['draft', 'published'], required: true},
+      {type: 'enum', key: 'status', elements: [...bookWorkflowStatuses], required: true},
       {type: 'boolean', key: 'featured', required: true},
-      {type: 'string', key: 'createdBy', size: 36, required: true}
+      {type: 'string', key: 'createdBy', size: 36, required: true},
+      ...bookDiscoveryFields.map(fieldToAttribute)
     ],
     indexes: [
       {key: 'books_slug_unique', type: 'unique', attributes: ['slug']},
-      {key: 'books_status', type: 'key', attributes: ['status']}
+      {key: 'books_status', type: 'key', attributes: ['status']},
+      ...bookDiscoveryIndexes
     ]
   },
   {
@@ -98,6 +157,9 @@ const collections = [
       {type: 'string', key: 'name', size: 256, required: true},
       {type: 'enum', key: 'kind', elements: ['bundle', 'series'], required: true},
       {type: 'string', key: 'description', size: 2000, required: true},
+      {type: 'string', key: 'contentHtml', size: 16384, required: false},
+      {type: 'string', key: 'coverUrl', size: 2048, required: false},
+      {type: 'string', key: 'videoUrl', size: 2048, required: false},
       {type: 'string', key: 'bookIds', size: 36, required: true, array: true},
       {type: 'enum', key: 'status', elements: ['draft', 'published'], required: true},
       {type: 'string', key: 'createdBy', size: 36, required: true}
@@ -153,10 +215,27 @@ const collections = [
     attributes: [
       {type: 'string', key: 'youtubeUrl', size: 2048, required: true},
       {type: 'string', key: 'linkedinUrl', size: 2048, required: true},
-      {type: 'string', key: 'faviconUrl', size: 2048, required: false}
+      {type: 'string', key: 'faviconUrl', size: 2048, required: false},
+      {type: 'string', key: 'logoUrl', size: 2048, required: false}
     ],
     indexes: []
-  }
+  },
+  {
+    id: sitePagesId,
+    name: 'Site pages',
+    attributes: [
+      {type: 'string', key: 'policy', size: 32, required: true},
+      {type: 'enum', key: 'locale', elements: ['en', 'fr', 'ar'], required: true},
+      {type: 'string', key: 'title', size: 256, required: true},
+      {type: 'string', key: 'intro', size: 4000, required: true},
+      {type: 'string', key: 'contentHtml', size: 16384, required: true},
+      {type: 'string', key: 'updatedBy', size: 36, required: true}
+    ],
+    indexes: [
+      {key: 'site_pages_locale_policy_unique', type: 'unique', attributes: ['locale', 'policy']}
+    ]
+  },
+  ...catalogCollections
 ];
 
 async function createAttribute(collectionId, attribute) {
@@ -176,6 +255,15 @@ async function createAttribute(collectionId, attribute) {
         databaseId, collectionId, attribute.key, attribute.required,
         attribute.min ?? null, attribute.max ?? null, attribute.default ?? null
       );
+    case 'float':
+      return databases.createFloatAttribute(
+        databaseId, collectionId, attribute.key, attribute.required,
+        attribute.min ?? null, attribute.max ?? null, attribute.default ?? null
+      );
+    case 'datetime':
+      return databases.createDatetimeAttribute(
+        databaseId, collectionId, attribute.key, attribute.required, attribute.default ?? null
+      );
     case 'boolean':
       return databases.createBooleanAttribute(
         databaseId, collectionId, attribute.key, attribute.required, attribute.default ?? null
@@ -192,19 +280,32 @@ for (const collection of collections) {
     () => databases.createCollection(databaseId, collection.id, collection.name, [], false)
   );
 
-  const existing = new Set(
-    (await databases.listAttributes(databaseId, collection.id)).attributes.map(({key}) => key)
+  const existingAttributes = new Map(
+    (await databases.listAttributes(databaseId, collection.id, [Query.limit(500)])).attributes
+      .map((attribute) => [attribute.key, attribute])
   );
   for (const attribute of collection.attributes) {
-    if (!existing.has(attribute.key)) {
+    const current = existingAttributes.get(attribute.key);
+    if (!current) {
       await createAttribute(collection.id, attribute);
       console.log(`Added ${collection.id}.${attribute.key}`);
+    } else if (
+      attribute.type === 'enum' &&
+      Array.isArray(current.elements) &&
+      attribute.elements.some((element) => !current.elements.includes(element))
+    ) {
+      // Widen enums (e.g. the book workflow statuses) without dropping existing values.
+      const elements = [...new Set([...current.elements, ...attribute.elements])];
+      await databases.updateEnumAttribute(
+        databaseId, collection.id, attribute.key, elements, current.required, current.default ?? null
+      );
+      console.log(`Updated ${collection.id}.${attribute.key} values`);
     }
   }
 
   let available = false;
   for (let attempt = 0; attempt < 30; attempt++) {
-    const currentAttributes = await databases.listAttributes(databaseId, collection.id);
+    const currentAttributes = await databases.listAttributes(databaseId, collection.id, [Query.limit(500)]);
     if (collection.attributes.every(({key}) =>
       currentAttributes.attributes.some((attribute) => attribute.key === key && attribute.status === 'available')
     )) {
@@ -218,7 +319,7 @@ for (const collection of collections) {
   }
 
   const existingIndexes = new Set(
-    (await databases.listIndexes(databaseId, collection.id)).indexes.map(({key}) => key)
+    (await databases.listIndexes(databaseId, collection.id, [Query.limit(100)])).indexes.map(({key}) => key)
   );
   for (const index of collection.indexes) {
     if (!existingIndexes.has(index.key)) {
@@ -261,4 +362,4 @@ await ensureResource(
   )
 );
 
-console.log('Appwrite bookstore database schema is ready.');
+console.log('Appwrite bookstore and discovery catalog schema is ready.');

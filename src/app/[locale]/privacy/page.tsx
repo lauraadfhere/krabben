@@ -1,19 +1,19 @@
 import type {Metadata} from 'next';
-import {getTranslations} from 'next-intl/server';
 import {StorePolicyRoute} from '@/components/store-policy-route';
 import {createPageMetadata} from '@/lib/seo';
+import {getPolicyContent} from '@/lib/policy-content';
 
 type PolicyPageProps = {params: Promise<{locale: string}>};
 
 export async function generateMetadata({params}: PolicyPageProps): Promise<Metadata> {
   const {locale} = await params;
-  const t = await getTranslations({locale, namespace: 'Policies'});
+  const content = await getPolicyContent(locale, 'privacy');
   return createPageMetadata({
     locale,
     path: '/privacy',
-    title: t('privacy.title'),
-    description: t('privacy.intro'),
-    keywords: ['Krabben Books', t('privacy.title')]
+    title: content.title,
+    description: content.intro,
+    keywords: ['Krabben Books', content.title]
   });
 }
 

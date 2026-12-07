@@ -1,0 +1,45 @@
+import {getTranslations} from 'next-intl/server';
+
+export async function adminBundleEditorLabels() {
+  const t = await getTranslations('Admin');
+  return {
+    newBundle: t('newBundle'),
+    editBundle: t('editBundle'),
+    backToBundles: t('backToBundles'),
+    name: t('groupName'),
+    summary: t('groupDescription'),
+    cover: t('bundleCover'),
+    coverHint: t('bundleCoverHint'),
+    video: t('bundleVideo'),
+    videoHint: t('bundleVideoHint'),
+    uploadImage: t('insertImage'),
+    uploadingImage: t('uploadingImage'),
+    uploadVideo: t('uploadVideo'),
+    uploadingVideo: t('uploadingVideo'),
+    content: t('bundleContent'),
+    contentHint: t('bundleContentHint'),
+    groupBooks: t('groupBooks'),
+    status: t('publishing'),
+    draft: t('draft'),
+    published: t('published'),
+    save: t('saveBundle'),
+    saving: t('savingBundle'),
+    saved: t('bundleSaved'),
+    error: t('tryAgain'),
+    selectBooks: t('bundleSelectBooks'),
+    imageError: t('bundleImageError'),
+    videoError: t('bundleVideoError'),
+    fileError: t('fileError'),
+    bold: t('editorBold'),
+    italic: t('editorItalic'),
+    heading: t('editorHeading'),
+    subheading: t('editorSubheading'),
+    bulletList: t('editorBulletList'),
+    numberedList: t('editorNumberedList'),
+    quote: t('editorQuote'),
+    link: t('editorLink'),
+    linkUrl: t('editorLinkUrl'),
+    insertLink: t('editorInsertLink'),
+    removeImage: t('removeImage')
+  };
+}

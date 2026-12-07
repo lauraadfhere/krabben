@@ -65,7 +65,8 @@ export function CheckoutForm({
           shippingAddress: data.get('shippingAddress'),
           shippingCity: data.get('shippingCity'),
           shippingPostalCode: data.get('shippingPostalCode'),
-          shippingCountry: data.get('shippingCountry')
+          shippingCountry: data.get('shippingCountry'),
+          locale
         })
       });
       const result = await response.json() as {orderNumber?: string; error?: string};

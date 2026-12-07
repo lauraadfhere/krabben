@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import {FormEvent, useEffect, useRef, useState} from 'react';
+import {FormEvent, useEffect, useRef, useState, type ReactNode} from 'react';
 import {AddToCartButton} from '@/components/add-to-cart-button';
 import {SaveForLaterButton} from '@/components/save-for-later-button';
 import {useCurrency} from '@/components/currency-context';
@@ -16,6 +16,10 @@ import {coverImageUrl} from '@/lib/store/types';
 type BookPreviewProps = {
   bookId: string;
   locale: string;
+  /** Server-rendered extras: under the cover, after the details, and replacing the legacy reviews block. */
+  sidebarSlot?: ReactNode;
+  contentSlot?: ReactNode;
+  communitySlot?: ReactNode;
   appwrite: {
     endpoint: string;
     projectId: string;
@@ -76,6 +80,7 @@ type BookPreviewProps = {
     reviewDemo: string;
     bookGroups: string;
     bundle: string;
+    visitBundle: string;
     series: string;
     groupsUnavailable: string;
     similarBooks: string;
@@ -147,7 +152,7 @@ function BookRecommendationShelf({
   );
 }
 
-export function BookPreview({bookId, locale, appwrite, labels}: BookPreviewProps) {
+export function BookPreview({bookId, locale, appwrite, labels, sidebarSlot, contentSlot, communitySlot}: BookPreviewProps) {
   const {formatPrice} = useCurrency();
   const [book, setBook] = useState<CatalogBook | null>(null);
   const [catalogBooks, setCatalogBooks] = useState<CatalogBook[]>([]);
@@ -396,7 +401,8 @@ export function BookPreview({bookId, locale, appwrite, labels}: BookPreviewProps
                 </div>
               )}
             </div>
-            {book.retailerLinks && book.retailerLinks.length > 0 ? (
+            {sidebarSlot}
+            {!sidebarSlot && book.retailerLinks && book.retailerLinks.length > 0 ? (
               <section className="book-retailer-options" aria-labelledby="book-retailers-title">
                 <h2 id="book-retailers-title">{labels.buyFrom}</h2>
                 {book.retailerLinks.map((retailer, index) => (
@@ -411,7 +417,7 @@ export function BookPreview({bookId, locale, appwrite, labels}: BookPreviewProps
                   </a>
                 ))}
               </section>
-            ) : !book.pricePending ? (
+            ) : !book.pricePending && !(book.retailerLinks && book.retailerLinks.length > 0) ? (
               <AddToCartButton
                 bookId={book.$id}
                 format={book.format}
@@ -452,6 +458,12 @@ export function BookPreview({bookId, locale, appwrite, labels}: BookPreviewProps
             <section id="about-book" className="book-preview-section">
               <h2>{labels.about}</h2>
               <p>{book.description}</p>
+              {book.richDescriptionHtml && (
+                <div
+                  className="book-rich-description"
+                  dangerouslySetInnerHTML={{__html: book.richDescriptionHtml}}
+                />
+              )}
             </section>
 
             <section id="book-details" className="book-preview-section">
@@ -502,6 +514,8 @@ export function BookPreview({bookId, locale, appwrite, labels}: BookPreviewProps
               </dl>
             </section>
 
+            {contentSlot}
+
             {book.videoUrl && (
               <section className="book-preview-section book-video-section">
                 <h2>{labels.bookVideo}</h2>
@@ -525,6 +539,11 @@ export function BookPreview({bookId, locale, appwrite, labels}: BookPreviewProps
                       </p>
                       <h3>{group.name}</h3>
                       <p>{group.description}</p>
+                      {group.kind === 'bundle' && (
+                        <Link className="book-group-visit-link" href={`/${locale}/bundles/${encodeURIComponent(group.$id)}`}>
+                          {labels.visitBundle}
+                        </Link>
+                      )}
                       <ul>
                         {group.books.filter((member) => member.$id !== book.$id).map((member) => (
                           <li key={member.$id}>
@@ -540,92 +559,94 @@ export function BookPreview({bookId, locale, appwrite, labels}: BookPreviewProps
               </section>
             )}
 
+            {communitySlot ?? (
             <section id="reviews" className="book-preview-section book-reviews-section">
-              <div className="book-reviews-heading">
-                <h2>{labels.reviews}</h2>
-                {averageRating !== null && (
-                  <p aria-label={`${labels.rating}: ${averageRating.toFixed(1)} / 5`}>
-                    <span aria-hidden="true">{'★'.repeat(Math.round(averageRating))}</span>
-                    {' '}{averageRating.toFixed(1)} / 5 ·{' '}
-                    {labels.reviewCount.replace('__COUNT__', String(reviews.length))}
-                  </p>
+                <div className="book-reviews-heading">
+                  <h2>{labels.reviews}</h2>
+                  {averageRating !== null && (
+                    <p aria-label={`${labels.rating}: ${averageRating.toFixed(1)} / 5`}>
+                      <span aria-hidden="true">{'★'.repeat(Math.round(averageRating))}</span>
+                      {' '}{averageRating.toFixed(1)} / 5 ·{' '}
+                      {labels.reviewCount.replace('__COUNT__', String(reviews.length))}
+                    </p>
+                  )}
+                </div>
+                {reviewsState === 'loading' && <p className="book-review-feedback">{labels.loading}</p>}
+                {reviewsState === 'error' && (
+                  <p className="book-review-feedback">{labels.reviewsUnavailable}</p>
                 )}
-              </div>
-              {reviewsState === 'loading' && <p className="book-review-feedback">{labels.loading}</p>}
-              {reviewsState === 'error' && (
-                <p className="book-review-feedback">{labels.reviewsUnavailable}</p>
-              )}
-              {reviewsState === 'ready' && reviews.length === 0 && (
-                <p className="book-review-feedback">{labels.noReviews}</p>
-              )}
-              {reviews.length > 0 && (
-                <ul className="book-review-list">
-                  {reviews.map((review) => (
-                    <li className="book-review" key={review.$id}>
-                      <div className="book-review-meta">
-                        <strong>{review.customerName}</strong>
-                        <span aria-label={`${labels.rating}: ${review.rating} / 5`}>
-                          {'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}
-                        </span>
-                      </div>
-                      {review.title && <h3>{review.title}</h3>}
-                      <p>{review.body}</p>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <form className="book-review-form" onSubmit={submitReview}>
-                <label>
-                  <span>{labels.reviewName}</span>
-                  <input
-                    autoComplete="name"
-                    maxLength={128}
-                    value={reviewName}
-                    onChange={(event) => setReviewName(event.target.value)}
-                  />
-                </label>
-                <label>
-                  <span>{labels.rating}</span>
-                  <select
-                    value={rating}
-                    onChange={(event) => setRating(Number(event.target.value))}
-                  >
-                    {[5, 4, 3, 2, 1].map((score) => (
-                      <option key={score} value={score}>{score} / 5</option>
+                {reviewsState === 'ready' && reviews.length === 0 && (
+                  <p className="book-review-feedback">{labels.noReviews}</p>
+                )}
+                {reviews.length > 0 && (
+                  <ul className="book-review-list">
+                    {reviews.map((review) => (
+                      <li className="book-review" key={review.$id}>
+                        <div className="book-review-meta">
+                          <strong>{review.customerName}</strong>
+                          <span aria-label={`${labels.rating}: ${review.rating} / 5`}>
+                            {'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}
+                          </span>
+                        </div>
+                        {review.title && <h3>{review.title}</h3>}
+                        <p>{review.body}</p>
+                      </li>
                     ))}
-                  </select>
-                </label>
-                <label>
-                  <span>{labels.reviewTitle}</span>
-                  <input
-                    maxLength={120}
-                    value={reviewTitle}
-                    onChange={(event) => setReviewTitle(event.target.value)}
-                  />
-                </label>
-                <label>
-                  <span>{labels.reviewBody}</span>
-                  <textarea
-                    minLength={10}
-                    maxLength={3000}
-                    required
-                    rows={5}
-                    value={reviewBody}
-                    onChange={(event) => setReviewBody(event.target.value)}
-                  />
-                </label>
-                <p className="book-review-hint">{labels.reviewTextHint}</p>
-                {reviewError && <p className="portal-error" role="alert">{reviewError}</p>}
-                {reviewNotice && <p className="dashboard-notice" role="status">{reviewNotice}</p>}
-                <button
-                  className="portal-primary-button"
-                  disabled={isSubmittingReview}
-                  type="submit"
-                >
-                  {isSubmittingReview ? labels.submittingReview : labels.submitReview}
-                </button>
-              </form>
-            </section>
+                  </ul>
+                )}
+                <form className="book-review-form" onSubmit={submitReview}>
+                  <label>
+                    <span>{labels.reviewName}</span>
+                    <input
+                      autoComplete="name"
+                      maxLength={128}
+                      value={reviewName}
+                      onChange={(event) => setReviewName(event.target.value)}
+                    />
+                  </label>
+                  <label>
+                    <span>{labels.rating}</span>
+                    <select
+                      value={rating}
+                      onChange={(event) => setRating(Number(event.target.value))}
+                    >
+                      {[5, 4, 3, 2, 1].map((score) => (
+                        <option key={score} value={score}>{score} / 5</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    <span>{labels.reviewTitle}</span>
+                    <input
+                      maxLength={120}
+                      value={reviewTitle}
+                      onChange={(event) => setReviewTitle(event.target.value)}
+                    />
+                  </label>
+                  <label>
+                    <span>{labels.reviewBody}</span>
+                    <textarea
+                      minLength={10}
+                      maxLength={3000}
+                      required
+                      rows={5}
+                      value={reviewBody}
+                      onChange={(event) => setReviewBody(event.target.value)}
+                    />
+                  </label>
+                  <p className="book-review-hint">{labels.reviewTextHint}</p>
+                  {reviewError && <p className="portal-error" role="alert">{reviewError}</p>}
+                  {reviewNotice && <p className="dashboard-notice" role="status">{reviewNotice}</p>}
+                  <button
+                    className="portal-primary-button"
+                    disabled={isSubmittingReview}
+                    type="submit"
+                  >
+                    {isSubmittingReview ? labels.submittingReview : labels.submitReview}
+                  </button>
+                </form>
+              </section>
+            )}
           </div>
         </article>
       )}

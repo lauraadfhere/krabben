@@ -7,9 +7,12 @@ import {
 import {parseRetailerLinks} from '@/lib/store/types';
 import {demoBooks} from '@/lib/store/demo-books';
 import type {BookDocument} from '@/lib/store/types';
+import {sanitizeRichContent} from '@/lib/rich-content';
+import {getRatingSummaries} from '@/lib/catalog/ratings';
 
 export async function GET() {
   try {
+    const ratingsPromise = getRatingSummaries();
     const result = await createAdminDatabases().listDocuments<BookDocument>(
       appwriteConfig.databaseId,
       appwriteConfig.booksCollectionId,
@@ -19,13 +22,17 @@ export async function GET() {
         Query.limit(48)
       ]
     );
+    const ratings = await ratingsPromise;
     return Response.json({
       books: result.documents.map((book) => ({
+        ratingAverage: ratings[book.$id]?.average,
+        ratingCount: ratings[book.$id]?.count,
         $id: book.$id,
         title: book.title,
         author: book.author,
         format: book.format,
         description: book.description,
+        richDescriptionHtml: sanitizeRichContent(book.richDescriptionHtml ?? '') ?? '',
         coverFileId: book.coverFileId,
         coverUrl: book.coverUrl ?? '',
         priceMinor: book.priceMinor,
@@ -58,6 +65,11 @@ export async function GET() {
         {status: 503}
       );
     }
+    console.error('Unable to load the public book catalog.', {
+      errorName: error instanceof Error ? error.name : 'UnknownError',
+      errorMessage: error instanceof Error ? error.message : String(error),
+      errorCode: error instanceof AppwriteException ? error.code : undefined,
+    });
     throw error;
   }
 }

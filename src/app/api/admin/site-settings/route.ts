@@ -1,3 +1,5 @@
+import {revalidateTag} from 'next/cache';
+import {SITE_BRANDING_TAG} from '@/lib/site-branding';
 import {AppwriteException} from 'node-appwrite';
 import {
   appwriteConfig,
@@ -21,13 +23,17 @@ export async function GET(request: Request) {
       settingsDocumentId
     );
     const faviconUrl = settings.faviconUrl ?? '';
+    const logoUrl = settings.logoUrl ?? '';
     if (faviconUrl && !normalizeFaviconUrl(faviconUrl)) {
       return Response.json({error: 'The saved favicon URL is invalid.'}, {status: 503});
     }
-    return Response.json({faviconUrl});
+    if (logoUrl && !normalizeFaviconUrl(logoUrl)) {
+      return Response.json({error: 'The saved brand logo URL is invalid.'}, {status: 503});
+    }
+    return Response.json({faviconUrl, logoUrl});
   } catch (error) {
     if (error instanceof AppwriteException && error.code === 404) {
-      return Response.json({faviconUrl: ''});
+      return Response.json({faviconUrl: '', logoUrl: ''});
     }
     throw error;
   }
@@ -51,17 +57,32 @@ export async function PATCH(request: Request) {
     throw error;
   }
 
-  if (!body || typeof body !== 'object' || !('faviconUrl' in body)) {
-    return Response.json({error: 'Provide a favicon URL or an empty value to restore the default.'}, {status: 400});
+  if (!body || typeof body !== 'object' || !('faviconUrl' in body || 'logoUrl' in body)) {
+    return Response.json({error: 'Provide an image URL or an empty value to restore the default.'}, {status: 400});
   }
 
-  const {faviconUrl: inputFaviconUrl} = body;
-  const faviconUrl = inputFaviconUrl === '' ? '' : normalizeFaviconUrl(inputFaviconUrl);
-  if (faviconUrl === null) {
-    return Response.json(
-      {error: 'Upload a favicon image from the Krabben media library first.'},
-      {status: 400}
-    );
+  const updates: {faviconUrl?: string; logoUrl?: string} = {};
+  if ('faviconUrl' in body) {
+    const inputFaviconUrl = body.faviconUrl;
+    const faviconUrl = inputFaviconUrl === '' ? '' : normalizeFaviconUrl(inputFaviconUrl);
+    if (faviconUrl === null) {
+      return Response.json(
+        {error: 'Upload a favicon image from the Krabben media library first.'},
+        {status: 400}
+      );
+    }
+    updates.faviconUrl = faviconUrl;
+  }
+  if ('logoUrl' in body) {
+    const inputLogoUrl = body.logoUrl;
+    const logoUrl = inputLogoUrl === '' ? '' : normalizeFaviconUrl(inputLogoUrl);
+    if (logoUrl === null) {
+      return Response.json(
+        {error: 'Upload a brand logo image to the Krabben media library first.'},
+        {status: 400}
+      );
+    }
+    updates.logoUrl = logoUrl;
   }
 
   const databases = createAdminDatabases();
@@ -70,9 +91,13 @@ export async function PATCH(request: Request) {
       appwriteConfig.databaseId,
       appwriteConfig.siteSettingsCollectionId,
       settingsDocumentId,
-      {faviconUrl}
+      updates
     );
-    return Response.json({faviconUrl: settings.faviconUrl ?? ''});
+    revalidateTag(SITE_BRANDING_TAG, 'max');
+    return Response.json({
+      faviconUrl: settings.faviconUrl ?? '',
+      logoUrl: settings.logoUrl ?? ''
+    });
   } catch (error) {
     if (!(error instanceof AppwriteException && error.code === 404)) {
       if (error instanceof AppwriteException && error.code === 400) {
@@ -89,9 +114,13 @@ export async function PATCH(request: Request) {
         appwriteConfig.databaseId,
         appwriteConfig.siteSettingsCollectionId,
         settingsDocumentId,
-        {youtubeUrl: '#', linkedinUrl: '#', faviconUrl}
+        {youtubeUrl: '#', linkedinUrl: '#', faviconUrl: '', logoUrl: '', ...updates}
       );
-      return Response.json({faviconUrl: settings.faviconUrl ?? ''});
+      revalidateTag(SITE_BRANDING_TAG, 'max');
+      return Response.json({
+        faviconUrl: settings.faviconUrl ?? '',
+        logoUrl: settings.logoUrl ?? ''
+      });
     } catch (createError) {
       if (createError instanceof AppwriteException && createError.code === 400) {
         return Response.json(

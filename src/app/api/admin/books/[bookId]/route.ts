@@ -12,7 +12,10 @@ import {
   normalizeGalleryFileIds,
   normalizeRetailerLinks
 } from '@/lib/store/types';
-import type {BookStatus} from '@/lib/store/types';
+import type {BookDocument, BookStatus} from '@/lib/store/types';
+import {requestIdFor, revalidateCatalog, writeAuditLog} from '@/lib/catalog/server';
+import {deleteBookChildren} from '@/lib/catalog/admin';
+import {sanitizeRichContent} from '@/lib/rich-content';
 
 type Params = {params: Promise<{bookId: string}>};
 
@@ -26,6 +29,7 @@ export async function PATCH(request: Request, {params}: Params) {
     author?: unknown;
     format?: unknown;
     description?: unknown;
+    richDescriptionHtml?: unknown;
     isbn?: unknown;
     pageCount?: unknown;
     videoUrl?: unknown;
@@ -37,6 +41,9 @@ export async function PATCH(request: Request, {params}: Params) {
     priceMinor?: unknown;
     retailerLinks?: unknown;
     galleryFileIds?: unknown;
+    ebookFileId?: unknown;
+    featured?: unknown;
+    language?: unknown;
   };
   try {
     input = await request.json();
@@ -52,6 +59,7 @@ export async function PATCH(request: Request, {params}: Params) {
     author?: string;
     format?: 'ebook' | 'paperback';
     description?: string;
+    richDescriptionHtml?: string;
     isbn?: string;
     pageCount?: number;
     videoUrl?: string;
@@ -63,6 +71,9 @@ export async function PATCH(request: Request, {params}: Params) {
     priceMinor?: number;
     retailerLinks?: string[];
     galleryFileIds?: string[];
+    ebookFileId?: string;
+    featured?: boolean;
+    language?: string;
   } = {};
   if (input.title !== undefined) {
     const title = typeof input.title === 'string' ? input.title.trim() : '';
@@ -90,6 +101,13 @@ export async function PATCH(request: Request, {params}: Params) {
       return Response.json({error: 'Enter a description up to 4,000 characters.'}, {status: 400});
     }
     updates.description = description;
+  }
+  if (input.richDescriptionHtml !== undefined) {
+    const richDescriptionHtml = sanitizeRichContent(input.richDescriptionHtml);
+    if (richDescriptionHtml === null) {
+      return Response.json({error: 'Rich book content must be under 16,384 characters.'}, {status: 400});
+    }
+    updates.richDescriptionHtml = richDescriptionHtml;
   }
   if (input.isbn !== undefined) {
     const isbn = typeof input.isbn === 'string' ? input.isbn.trim() : '';
@@ -183,17 +201,74 @@ export async function PATCH(request: Request, {params}: Params) {
     }
     updates.galleryFileIds = galleryFileIds;
   }
+  if (input.ebookFileId !== undefined) {
+    if (
+      typeof input.ebookFileId !== 'string' ||
+      input.ebookFileId.length > 36 ||
+      !/^[a-zA-Z0-9._-]{1,36}$/.test(input.ebookFileId)
+    ) {
+      return Response.json({error: 'Select a valid PDF or EPUB file.'}, {status: 400});
+    }
+    updates.ebookFileId = input.ebookFileId;
+  }
+  if (input.featured !== undefined) {
+    if (typeof input.featured !== 'boolean') {
+      return Response.json({error: 'Select a valid featured setting.'}, {status: 400});
+    }
+    updates.featured = input.featured;
+  }
+  if (input.language !== undefined) {
+    const language = typeof input.language === 'string' ? input.language.trim() : '';
+    if (!language || language.length > 16) {
+      return Response.json({error: 'Enter a language code up to 16 characters.'}, {status: 400});
+    }
+    updates.language = language;
+  }
   if (Object.keys(updates).length === 0) {
     return Response.json({error: 'Supply a supported book update.'}, {status: 400});
   }
 
   try {
-    const book = await createAdminDatabases().updateDocument(
+    const databases = createAdminDatabases();
+    if (input.format !== undefined || input.status !== undefined || input.ebookFileId !== undefined) {
+      const current = await databases.getDocument<BookDocument>(
+        appwriteConfig.databaseId,
+        appwriteConfig.booksCollectionId,
+        bookId
+      );
+      const finalFormat = updates.format ?? current.format;
+      const finalStatus = updates.status ?? current.status;
+      const finalEbookFileId = updates.ebookFileId ?? current.ebookFileId;
+      if (finalFormat === 'ebook' && finalStatus === 'published' && !finalEbookFileId) {
+        return Response.json(
+          {error: 'An ebook file is required before publishing an ebook.'},
+          {status: 400}
+        );
+      }
+    }
+    const book = await databases.updateDocument<BookDocument>(
       appwriteConfig.databaseId,
       appwriteConfig.booksCollectionId,
       bookId,
-      updates
-    );
+      updates.status === 'published' ? {...updates, publishedAt: new Date().toISOString()} : updates
+    ).catch((error: unknown) => {
+      // Before `npm run appwrite:setup` adds publishedAt, retry without it.
+      if (updates.status === 'published' && error instanceof AppwriteException && error.code === 400) {
+        return databases.updateDocument<BookDocument>(
+          appwriteConfig.databaseId, appwriteConfig.booksCollectionId, bookId, updates
+        );
+      }
+      throw error;
+    });
+    await writeAuditLog({
+      user,
+      action: updates.status ? `book.${updates.status}` : 'book.update',
+      entityType: 'books',
+      entityId: bookId,
+      after: updates,
+      requestId: requestIdFor(request)
+    });
+    revalidateCatalog();
     return Response.json({book});
   } catch (error) {
     if (error instanceof AppwriteConfigurationError) {
@@ -213,6 +288,12 @@ export async function PATCH(request: Request, {params}: Params) {
         {status: 503}
       );
     }
+    if (error instanceof AppwriteException && error.code === 400) {
+      return Response.json(
+        {error: 'The book collection schema is not ready. Run npm run appwrite:setup.'},
+        {status: 503}
+      );
+    }
     throw error;
   }
 }
@@ -223,11 +304,21 @@ export async function DELETE(request: Request, {params}: Params) {
 
   const {bookId} = await params;
   try {
-    await createAdminDatabases().deleteDocument(
+    const databases = createAdminDatabases();
+    await databases.deleteDocument(
       appwriteConfig.databaseId,
       appwriteConfig.booksCollectionId,
       bookId
     );
+    await deleteBookChildren(databases, bookId);
+    await writeAuditLog({
+      user,
+      action: 'book.delete',
+      entityType: 'books',
+      entityId: bookId,
+      requestId: requestIdFor(request)
+    });
+    revalidateCatalog();
     return Response.json({ok: true});
   } catch (error) {
     if (error instanceof AppwriteException && error.code === 404) {

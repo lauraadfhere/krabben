@@ -37,7 +37,7 @@ export default async function NotebooksPage({params}: NotebooksPageProps) {
 
   return (
     <>
-      <StoreHeader locale={locale} surface="paper" />
+      <StoreHeader locale={locale} />
       <NotebookHero
         locale={locale}
         appwrite={{

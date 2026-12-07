@@ -1,7 +1,8 @@
 import {getTranslations, setRequestLocale} from 'next-intl/server';
 import {PolicyPage} from '@/components/policy-page';
+import {getPolicyContent, type PolicySlug} from '@/lib/policy-content';
 
-export type StorePolicySlug = 'privacy' | 'terms' | 'shipping-returns';
+export type StorePolicySlug = PolicySlug;
 
 export async function StorePolicyRoute({
   locale,
@@ -11,15 +12,18 @@ export async function StorePolicyRoute({
   policy: StorePolicySlug;
 }) {
   setRequestLocale(locale);
-  const t = await getTranslations({locale, namespace: 'Policies'});
+  const [t, content] = await Promise.all([
+    getTranslations({locale, namespace: 'Policies'}),
+    getPolicyContent(locale, policy)
+  ]);
 
   return (
     <PolicyPage
       locale={locale}
-      title={t(`${policy}.title`)}
-      intro={t(`${policy}.intro`)}
+      title={content.title}
+      intro={content.intro}
       draftNotice={t('draftNotice')}
-      sections={t.raw(`${policy}.sections`) as Array<{title: string; body: string}>}
+      contentHtml={content.contentHtml}
     />
   );
 }

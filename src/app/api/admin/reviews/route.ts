@@ -8,6 +8,7 @@ import {
   sameOrigin
 } from '@/lib/appwrite/server';
 import type {BookReviewDocument} from '@/lib/store/types';
+import {revalidateCatalog} from '@/lib/catalog/server';
 
 export async function GET(request: Request) {
   const user = await requireUser(request, true);
@@ -62,6 +63,8 @@ export async function PATCH(request: Request) {
       input.reviewId,
       {status: input.status}
     );
+    // Approved ratings feed the star summaries shown on product cards.
+    revalidateCatalog();
     return Response.json({review});
   } catch (error) {
     if (error instanceof AppwriteConfigurationError) {

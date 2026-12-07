@@ -1,0 +1,47 @@
+import sanitizeHtml from 'sanitize-html';
+
+const embedHosts = ['www.youtube.com', 'youtube.com', 'www.youtube-nocookie.com', 'player.vimeo.com'];
+
+export function sanitizeRichContent(
+  value: unknown,
+  {allowVideoEmbeds = false, maxLength = 16_384}: {allowVideoEmbeds?: boolean; maxLength?: number} = {}
+): string | null {
+  if (typeof value !== 'string' || value.length > maxLength) return null;
+
+  const allowedTags = [
+    'h2', 'h3', 'h4', 'p', 'br', 'strong', 'b', 'em', 'i', 'u', 's',
+    'ul', 'ol', 'li', 'blockquote', 'a', 'img', 'figure', 'figcaption', 'hr'
+  ];
+  if (allowVideoEmbeds) allowedTags.push('video', 'source', 'iframe');
+
+  const sanitized = sanitizeHtml(value, {
+    allowedTags,
+    allowedAttributes: {
+      a: ['href', 'target', 'rel'],
+      img: ['src', 'alt', 'width', 'height'],
+      video: ['controls', 'playsinline', 'preload', 'width', 'height', 'src'],
+      source: ['src', 'type'],
+      iframe: ['src', 'title', 'allow', 'allowfullscreen', 'loading', 'referrerpolicy']
+    },
+    allowedIframeHostnames: allowVideoEmbeds ? embedHosts : [],
+    allowedSchemes: ['https'],
+    allowedSchemesByTag: {
+      iframe: ['https'],
+      img: ['https'],
+      video: ['https'],
+      source: ['https']
+    },
+    transformTags: {
+      a: sanitizeHtml.simpleTransform('a', {rel: 'noopener noreferrer', target: '_blank'}),
+      iframe: (tagName, attribs) => ({
+        tagName,
+        attribs: {
+          ...attribs,
+          loading: 'lazy',
+          referrerpolicy: 'strict-origin-when-cross-origin'
+        }
+      })
+    }
+  });
+  return sanitized.length <= 16_384 ? sanitized : null;
+}

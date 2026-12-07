@@ -15,12 +15,15 @@ import {
   type BookFormat,
   type BookStatus
 } from '@/lib/store/types';
+import {sanitizeRichContent} from '@/lib/rich-content';
+import {requestIdFor, revalidateCatalog, writeAuditLog} from '@/lib/catalog/server';
 
 type BookInput = {
   title?: unknown;
   author?: unknown;
   format?: unknown;
   description?: unknown;
+  richDescriptionHtml?: unknown;
   price?: unknown;
   isbn?: unknown;
   pageCount?: unknown;
@@ -42,6 +45,9 @@ function validateBook(input: BookInput, creatorId: string) {
   const author = typeof input.author === 'string' ? input.author.trim() : '';
   const format = input.format;
   const description = typeof input.description === 'string' ? input.description.trim() : '';
+  const richDescriptionHtml = input.richDescriptionHtml === undefined
+    ? ''
+    : sanitizeRichContent(input.richDescriptionHtml);
   const price = typeof input.price === 'string' ? input.price.trim() : '';
   const language = typeof input.language === 'string' ? input.language.trim() : '';
   const isbn = typeof input.isbn === 'string' ? input.isbn.trim() : '';
@@ -70,7 +76,7 @@ function validateBook(input: BookInput, creatorId: string) {
   if (
     !title || title.length > 256 || !author || author.length > 160 ||
     (format !== 'ebook' && format !== 'paperback') ||
-    !description || description.length > 4000 ||
+    !description || description.length > 4000 || richDescriptionHtml === null ||
     !validPrice ||
     !language || language.length > 16 ||
     !Number.isSafeInteger(stockQuantity) || stockQuantity < 0 ||
@@ -80,6 +86,8 @@ function validateBook(input: BookInput, creatorId: string) {
       (!Number.isSafeInteger(pageCount) || pageCount < 1 || pageCount > 1_000_000)) ||
     (input.status !== 'draft' && input.status !== 'published') ||
     (format === 'ebook' && input.status === 'published' && !input.ebookFileId) ||
+    (input.ebookFileId !== undefined &&
+      (typeof input.ebookFileId !== 'string' || !/^[a-zA-Z0-9._-]{1,36}$/.test(input.ebookFileId))) ||
     categories.some((category) => category.length > 80) ||
     coverUrl === null ||
     retailerLinks === null ||
@@ -100,6 +108,7 @@ function validateBook(input: BookInput, creatorId: string) {
     author,
     format: validFormat,
     description,
+    richDescriptionHtml,
     priceMinor,
     currency: 'EUR',
     isbn,
@@ -168,6 +177,15 @@ export async function POST(request: Request) {
       ID.unique(),
       book
     );
+    await writeAuditLog({
+      user,
+      action: 'book.create',
+      entityType: 'books',
+      entityId: created.$id,
+      after: book,
+      requestId: requestIdFor(request)
+    });
+    revalidateCatalog();
     return Response.json({book: created}, {status: 201});
   } catch (error) {
     if (error instanceof AppwriteConfigurationError) {
@@ -176,6 +194,12 @@ export async function POST(request: Request) {
     if (error instanceof AppwriteException && (error.code === 401 || error.code === 404)) {
       return Response.json(
         {error: 'The Appwrite API key needs database, collection, and document read/write scopes. Run npm run appwrite:setup after updating its scopes.'},
+        {status: 503}
+      );
+    }
+    if (error instanceof AppwriteException && error.code === 400) {
+      return Response.json(
+        {error: 'The book collection schema is not ready. Run npm run appwrite:setup.'},
         {status: 503}
       );
     }

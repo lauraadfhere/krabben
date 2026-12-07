@@ -39,13 +39,30 @@ export const appwriteConfig = {
   get siteSettingsCollectionId(): string {
     return process.env.APPWRITE_SITE_SETTINGS_COLLECTION_ID ?? 'site-settings';
   },
+  get sitePagesCollectionId(): string {
+    return process.env.APPWRITE_SITE_PAGES_COLLECTION_ID ?? 'site-pages';
+  },
   get bookCoversBucketId(): string {
     return process.env.APPWRITE_BOOK_COVERS_BUCKET_ID ?? 'book-covers';
   },
   get ebookFilesBucketId(): string {
     return process.env.APPWRITE_EBOOK_FILES_BUCKET_ID ?? 'ebook-files';
+  },
+  get analyticsEventsCollectionId(): string {
+    return process.env.APPWRITE_ANALYTICS_EVENTS_COLLECTION_ID ?? 'analytics-events';
+  },
+  get auditLogsCollectionId(): string {
+    return process.env.APPWRITE_AUDIT_LOGS_COLLECTION_ID ?? 'audit-logs';
   }
 };
+
+// Catalog collections share their IDs with src/lib/catalog/entities.ts; each
+// can be overridden with APPWRITE_<COLLECTION_ID>_COLLECTION_ID.
+export function catalogCollectionId(defaultId: string): string {
+  if (defaultId === 'books') return appwriteConfig.booksCollectionId;
+  const envKey = `APPWRITE_${defaultId.toUpperCase().replaceAll('-', '_')}_COLLECTION_ID`;
+  return process.env[envKey] ?? defaultId;
+}
 
 export const storeAdminLabel = 'storeadmin';
 export const sessionCookieName = projectId

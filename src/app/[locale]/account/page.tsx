@@ -42,6 +42,7 @@ async function AccountContent({locale}: {locale: string}) {
     download: t('download'),
     savedBooks: t('savedBooks'),
     savedBooksEmpty: t('savedBooksEmpty'),
+    viewSavedBook: t('viewSavedBook'),
     removeSavedBook: t('removeSavedBook'),
     adminDashboard: t('adminDashboard')
   };

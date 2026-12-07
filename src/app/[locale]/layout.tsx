@@ -10,7 +10,9 @@ import {SavedBooksProvider} from '@/components/saved-books-context';
 import {StoreFooter} from '@/components/store-footer';
 import {routing} from '@/i18n/routing';
 import {SITE_URL} from '@/lib/seo';
+import {getStoreLogoUrl} from '@/lib/site-branding';
 import '../globals.css';
+import '../discovery.css';
 
 type LocaleLayoutProps = Readonly<{
   children: React.ReactNode;
@@ -31,6 +33,7 @@ export async function generateMetadata({
   }
 
   const t = await getTranslations({locale, namespace: 'Metadata'});
+  const logoUrl = await getStoreLogoUrl();
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -52,13 +55,13 @@ export async function generateMetadata({
       siteName: 'Krabben Books',
       locale: locale === 'fr' ? 'fr_FR' : locale === 'ar' ? 'ar' : 'en_GB',
       type: 'website',
-      images: ['/krabben-books-horizontal.png']
+      images: [logoUrl]
     },
     twitter: {
       card: 'summary_large_image',
       title: t('title'),
       description: t('description'),
-      images: ['/krabben-books-horizontal.png']
+      images: [logoUrl]
     },
     robots: {
       index: true,

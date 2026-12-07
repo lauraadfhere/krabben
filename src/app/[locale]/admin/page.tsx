@@ -111,8 +111,8 @@ async function AdminContent({locale}: {locale: string}) {
     dashboardNavigation: t('dashboardNavigation'),
     greeting: t('greeting', {name: '__NAME__'}),
     signOut: t('signOut'),
-    backToStore: t('backToStore'),
     mediaLibrary: t('mediaLibrary'),
+    managePages: t('managePages'),
     settings: t('settings'),
     search: t('search'),
     closeSearch: t('closeSearch'),
@@ -121,9 +121,14 @@ async function AdminContent({locale}: {locale: string}) {
     searchHint: t('searchHint'),
     searchNoResults: t('searchNoResults'),
     inventory: t('inventory'),
+    manageBooks: t('manageBooks'),
+    ebooks: t('ebooks'),
+    paperbacks: t('paperbacks'),
+    notebooks: t('notebooks'),
     orders: t('orders'),
     reviews: t('reviews'),
     bookGroups: t('bookGroups'),
+    bundlePages: t('bundlePages'),
     socialLinks: t('socialLinks'),
     socialLinksHint: t('socialLinksHint'),
     youtubeUrl: t('youtubeUrl'),
@@ -209,11 +214,6 @@ async function AdminContent({locale}: {locale: string}) {
   return (
     <AdminDashboard
       locale={locale}
-      appwrite={{
-        endpoint: appwriteConfig.endpoint,
-        projectId: appwriteConfig.projectId,
-        bookCoversBucketId: appwriteConfig.bookCoversBucketId
-      }}
       userName={user.name || user.email}
       books={books}
       groups={groups}
