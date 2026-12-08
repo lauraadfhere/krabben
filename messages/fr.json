@@ -593,7 +593,13 @@
     "accessDeniedTitle": "Accès administrateur requis",
     "accessDeniedBody": "Vous êtes connecté, mais votre compte n'a pas le rôle d'administrateur. Demandez à un administrateur de vous accorder l'accès.",
     "setupTitle": "Configuration Appwrite requise",
-    "setupBody": "Configurez une clé API serveur avec les droits de base de données, collections et fichiers, puis créez le schéma de la boutique."
+    "setupBody": "Configurez une clé API serveur avec les droits de base de données, collections et fichiers, puis créez le schéma de la boutique.",
+    "exportTitle": "Export des données",
+    "exportHint": "Téléchargez une sauvegarde JSON complète de toutes les collections — produits, commandes, coordonnées clients, avis, catalogue, abonnés et statistiques. Le fichier contient des données personnelles ; conservez-le en lieu sûr.",
+    "exportButton": "Télécharger l’export JSON",
+    "exportWorking": "Préparation de l’export…",
+    "exportDone": "Export téléchargé.",
+    "exportError": "Échec de l’export. Veuillez réessayer."
   },
   "Media": {
     "eyebrow": "Administration de la boutique",

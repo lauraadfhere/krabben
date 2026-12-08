@@ -38,6 +38,12 @@ type AdminSettingsMessages = {
   brandLogoLoading: string;
   brandLogoError: string;
   fileError: string;
+  exportTitle: string;
+  exportHint: string;
+  exportButton: string;
+  exportWorking: string;
+  exportDone: string;
+  exportError: string;
 };
 
 export function AdminSettings({
@@ -60,6 +66,7 @@ export function AdminSettings({
   >('loading');
   const [error, setError] = useState('');
   const [errorTarget, setErrorTarget] = useState<'settings' | 'favicon' | 'logo' | null>(null);
+  const [exportState, setExportState] = useState<'ready' | 'working' | 'done' | 'error'>('ready');
 
   useEffect(() => {
     let active = true;
@@ -116,6 +123,27 @@ export function AdminSettings({
       setSettingsState('error');
     } finally {
       setUploadingImage(null);
+    }
+  }
+
+  async function downloadExport() {
+    setExportState('working');
+    try {
+      const response = await fetch('/api/admin/export');
+      if (!response.ok) throw new Error(messages.exportError);
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      const match = /filename="([^"]+)"/.exec(response.headers.get('content-disposition') ?? '');
+      anchor.href = url;
+      anchor.download = match?.[1] ?? 'krabben-export.json';
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      setExportState('done');
+    } catch {
+      setExportState('error');
     }
   }
 
@@ -313,6 +341,28 @@ export function AdminSettings({
             </button>
           </div>
         </form>
+      </section>
+
+      <section className="dashboard-section admin-export-settings">
+        <h2>{messages.exportTitle}</h2>
+        <p>{messages.exportHint}</p>
+        <div className="admin-export-actions">
+          <button
+            className="portal-primary-button admin-export-button"
+            disabled={exportState === 'working'}
+            onClick={() => void downloadExport()}
+            type="button"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            {exportState === 'working' ? messages.exportWorking : messages.exportButton}
+          </button>
+          {exportState === 'done' && <p className="dashboard-notice" role="status">{messages.exportDone}</p>}
+          {exportState === 'error' && <p className="portal-error" role="alert">{messages.exportError}</p>}
+        </div>
       </section>
     </main>
   );

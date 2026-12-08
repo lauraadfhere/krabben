@@ -23,7 +23,7 @@ const staticPaths: Entry[] = [
   {path: '/publishers', priority: 0.6, changeFrequency: 'weekly'},
   {path: '/collections', priority: 0.7, changeFrequency: 'weekly'},
   {path: '/guides', priority: 0.7, changeFrequency: 'weekly'},
-  {path: '/search', priority: 0.5, changeFrequency: 'weekly'},
+  {path: '/newsletter', priority: 0.3, changeFrequency: 'yearly'},
   {path: '/about', priority: 0.4, changeFrequency: 'monthly'},
   {path: '/contact', priority: 0.3, changeFrequency: 'yearly'},
   {path: '/affiliate-disclosure', priority: 0.3, changeFrequency: 'yearly'},

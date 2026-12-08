@@ -593,7 +593,13 @@
     "accessDeniedTitle": "Administrator access required",
     "accessDeniedBody": "Your account is signed in, but it is not assigned the store administrator role. Ask an existing administrator to grant access.",
     "setupTitle": "Appwrite needs a little setup",
-    "setupBody": "Configure a server API key with database, collection, and file access, then create the store schema."
+    "setupBody": "Configure a server API key with database, collection, and file access, then create the store schema.",
+    "exportTitle": "Data export",
+    "exportHint": "Download a complete JSON backup of every collection — products, orders, customers' order details, reviews, catalog records, subscribers and analytics. The file contains personal data; store it securely.",
+    "exportButton": "Download JSON export",
+    "exportWorking": "Preparing export…",
+    "exportDone": "Export downloaded.",
+    "exportError": "Export failed. Please try again."
   },
   "Media": {
     "eyebrow": "Store administration",

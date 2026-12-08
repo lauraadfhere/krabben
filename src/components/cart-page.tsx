@@ -43,7 +43,7 @@ export function CartPage({locale, appwrite, labels}: CartPageProps) {
     <main className="portal-page dashboard-page">
       <header className="portal-header">
         <Link className="portal-brand" href={`/${locale}`}>Krabben Books</Link>
-        <Link className="portal-back-link" href={`/${locale}/search`}>{labels.continueShopping}</Link>
+        <Link className="portal-back-link" href={`/${locale}/catalog`}>{labels.continueShopping}</Link>
       </header>
       <section className="dashboard-intro">
         <p className="portal-eyebrow">{labels.title}</p>
@@ -55,7 +55,7 @@ export function CartPage({locale, appwrite, labels}: CartPageProps) {
       {state === 'ready' && items.length === 0 && (
         <section className="dashboard-section cart-empty-state">
           <p className="shelf-message">{labels.empty}</p>
-          <Link className="portal-primary-button cart-continue-button" href={`/${locale}/search`}>
+          <Link className="portal-primary-button cart-continue-button" href={`/${locale}/catalog`}>
             {labels.continueShopping}
           </Link>
         </section>

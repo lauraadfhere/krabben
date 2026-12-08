@@ -42,10 +42,10 @@ export async function StoreHeader({
             <span>{t('menuLabel')}</span>
           </summary>
           <nav className="store-menu-links" aria-label={t('categoryNavigation')}>
-            <Link href={`/${locale}/search?format=ebook`}>{t('ebooks')}</Link>
-            <Link href={`/${locale}/search?format=paperback`}>{t('paperbacks')}</Link>
+            <Link href={`/${locale}/ebooks`}>{t('ebooks')}</Link>
+            <Link href={`/${locale}/catalog?format=paperback`}>{t('paperbacks')}</Link>
             <Link href={`/${locale}/notebooks`}>{t('notebooks')}</Link>
-            <Link href={`/${locale}/search?category=coloring`}>{t('coloringBooks')}</Link>
+            <Link href={`/${locale}/catalog?category=coloring`}>{t('coloringBooks')}</Link>
             <Link href={`/${locale}/audiobooks`}>{t('audiobooksLink')}</Link>
             <Link href={`/${locale}/journals`}>{t('journalsLink')}</Link>
             <Link href={`/${locale}/workbooks`}>{t('workbooksLink')}</Link>
@@ -59,7 +59,7 @@ export async function StoreHeader({
           </nav>
         </details>
 
-        <form className="store-header-search" action={`/${locale}/search`} method="get" role="search">
+        <form className="store-header-search" action={`/${locale}/catalog`} method="get" role="search">
           <label className="visually-hidden" htmlFor={`store-search-${locale}`}>
             {books('searchPlaceholder')}
           </label>

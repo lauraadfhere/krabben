@@ -279,7 +279,7 @@ export function BookShelf({
         <h2 id="book-shelf-heading">{labels.title}</h2>
       </div>
       {searchable && (
-        <form className="book-search-form" action={`/${locale}/search`} method="get">
+        <form className="book-search-form" action={`/${locale}/catalog`} method="get">
           <label className="visually-hidden" htmlFor="book-search">{labels.searchPlaceholder}</label>
           <input
             id="book-search"
@@ -330,12 +330,12 @@ export function BookShelf({
                 <h3>{section.title}</h3>
                 <Link href={
                   section.category === 'featured'
-                    ? `/${locale}/search`
+                    ? `/${locale}/catalog`
                     : section.category === 'ebooks'
-                      ? `/${locale}/search?format=ebook`
+                      ? `/${locale}/ebooks`
                     : section.category === 'notebooks'
                       ? `/${locale}/notebooks`
-                    : `/${locale}/search?category=${section.category}`
+                    : `/${locale}/catalog?category=${section.category}`
                 }>
                   {section.viewAll}
                 </Link>

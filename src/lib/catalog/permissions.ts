@@ -12,7 +12,8 @@ export const permissions = {
   'providers:manage': ['storeadmin', 'catalogadmin'],
   'inbox:manage': ['storeadmin', 'catalogadmin'],
   'analytics:read': ['storeadmin', 'catalogadmin', 'analyst'],
-  'audit:read': ['storeadmin', 'catalogadmin']
+  'audit:read': ['storeadmin', 'catalogadmin'],
+  'data:export': ['storeadmin']
 } as const satisfies Record<string, readonly StaffRole[]>;
 
 export type Permission = keyof typeof permissions;

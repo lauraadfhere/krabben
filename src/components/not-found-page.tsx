@@ -23,7 +23,7 @@ export function NotFoundPage() {
               priority
             />
           </Link>
-          <Link className="not-found-header-link" href={`/${locale}/search`}>
+          <Link className="not-found-header-link" href={`/${locale}/catalog`}>
             {t('browse')}
           </Link>
         </div>
@@ -34,7 +34,7 @@ export function NotFoundPage() {
         <p className="not-found-description">{t('description')}</p>
         <div className="not-found-actions">
           <Link className="not-found-primary" href={`/${locale}`}>{t('home')}</Link>
-          <Link className="not-found-secondary" href={`/${locale}/search`}>{t('browse')}</Link>
+          <Link className="not-found-secondary" href={`/${locale}/catalog`}>{t('browse')}</Link>
         </div>
       </main>
     </>

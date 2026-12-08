@@ -64,10 +64,10 @@ export default async function HomePage({params}: HomePageProps) {
         <div className="page-width">
           <header className="store-header homepage-header">
             <nav className="category-navigation" aria-label={t('categoryNavigation')}>
-              <a href={`/${locale}/search?format=ebook`}>{t('ebooks')}</a>
-              <a href={`/${locale}/search?format=paperback`}>{t('paperbacks')}</a>
+              <a href={`/${locale}/ebooks`}>{t('ebooks')}</a>
+              <a href={`/${locale}/catalog?format=paperback`}>{t('paperbacks')}</a>
               <a href={`/${locale}/notebooks`}>{t('notebooks')}</a>
-              <a href={`/${locale}/search?category=coloring`}>{t('coloringBooks')}</a>
+              <a href={`/${locale}/catalog?category=coloring`}>{t('coloringBooks')}</a>
               <a href={`/${locale}/catalog`}>{t('catalogLink')}</a>
               <a href={`/${locale}/collections`}>{t('collectionsLink')}</a>
               <a href={`/${locale}/guides`}>{t('guidesLink')}</a>
@@ -75,7 +75,7 @@ export default async function HomePage({params}: HomePageProps) {
 
             <div className="header-actions">
               <SocialLinks />
-              <a className="search-link" href={`/${locale}/search`} aria-label={t('searchBooks')}>
+              <a className="search-link" href={`/${locale}/catalog`} aria-label={t('searchBooks')}>
                 <svg aria-hidden="true" viewBox="0 0 24 24">
                   <circle cx="10.8" cy="10.8" r="6.8" />
                   <path d="m16 16 4.5 4.5" />
@@ -115,7 +115,7 @@ export default async function HomePage({params}: HomePageProps) {
             />
             <h1 id="hero-title">{t('heroTitle')}</h1>
             <p className="hero-copy">{t('heroDescription')}</p>
-            <form className="hero-search" action={`/${locale}/search`} method="get" role="search">
+            <form className="hero-search" action={`/${locale}/catalog`} method="get" role="search">
               <label className="visually-hidden" htmlFor={`hero-search-${locale}`}>
                 {booksT('searchPlaceholder')}
               </label>
@@ -143,12 +143,12 @@ export default async function HomePage({params}: HomePageProps) {
         <section className="trending-section" id="categories" aria-labelledby="category-title">
           <h2 id="category-title">{t('trendingTitle')}</h2>
           <ul className="category-tags">
-            <li><a className="category-tag" href={`/${locale}/search?category=books`}>{t('booksSection')}</a></li>
-            <li><a className="category-tag" href={`/${locale}/search?format=ebook`}>{t('ebooksSection')}</a></li>
+            <li><a className="category-tag" href={`/${locale}/catalog?category=books`}>{t('booksSection')}</a></li>
+            <li><a className="category-tag" href={`/${locale}/ebooks`}>{t('ebooksSection')}</a></li>
             <li><a className="category-tag" href={`/${locale}/notebooks`}>{t('notebooksSection')}</a></li>
-            <li><a className="category-tag" href={`/${locale}/search?category=coloring-books`}>{t('coloringSection')}</a></li>
-            <li><a className="category-tag" href={`/${locale}/search?category=practical-books`}>{t('practicalSection')}</a></li>
-            <li><a className="category-tag" href={`/${locale}/search?category=activity-books`}>{t('activitiesSection')}</a></li>
+            <li><a className="category-tag" href={`/${locale}/catalog?category=coloring-books`}>{t('coloringSection')}</a></li>
+            <li><a className="category-tag" href={`/${locale}/catalog?category=practical-books`}>{t('practicalSection')}</a></li>
+            <li><a className="category-tag" href={`/${locale}/catalog?category=activity-books`}>{t('activitiesSection')}</a></li>
           </ul>
         </section>
         <BookShelf
@@ -212,7 +212,7 @@ export default async function HomePage({params}: HomePageProps) {
               <h3>{t('discoveryCollectionTitle')}</h3>
             </div>
             <p>{t('discoveryCollectionCopy')}</p>
-            <a className="home-discovery-link" href={`/${locale}/search`}>
+            <a className="home-discovery-link" href={`/${locale}/catalog`}>
               {t('discoveryCollectionLink')}
             </a>
           </article>

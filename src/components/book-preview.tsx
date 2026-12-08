@@ -332,7 +332,7 @@ export function BookPreview({bookId, locale, appwrite, labels, sidebarSlot, cont
       <nav className="book-breadcrumbs" aria-label={labels.breadcrumb}>
         <Link href={`/${locale}`}>{labels.home}</Link>
         <span aria-hidden="true">/</span>
-        <Link href={`/${locale}/search`}>{labels.browse}</Link>
+        <Link href={`/${locale}/catalog`}>{labels.browse}</Link>
         {book && (
           <>
             <span aria-hidden="true">/</span>
@@ -436,7 +436,7 @@ export function BookPreview({bookId, locale, appwrite, labels, sidebarSlot, cont
                 labels={{save: labels.saveForLater, remove: labels.removeFromSaved}}
               />
             )}
-            <Link className="book-preview-back-link" href={`/${locale}/search`}>
+            <Link className="book-preview-back-link" href={`/${locale}/catalog`}>
               {labels.browse}
             </Link>
           </aside>

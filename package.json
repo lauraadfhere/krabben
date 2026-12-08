@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "appwrite:setup": "node --env-file=.env.local scripts/setup-appwrite.mjs",
+    "import:umpt": "node --env-file=.env.local scripts/import-umpt.mjs",
     "appwrite:grant-admin": "node --env-file=.env.local scripts/grant-store-admin.mjs",
     "appwrite:seed-catalog": "node --env-file=.env.local scripts/seed-catalog.mjs",
     "appwrite:publish-catalog": "node --env-file=.env.local scripts/publish-source-catalog.mjs",

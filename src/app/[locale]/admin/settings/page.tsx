@@ -75,7 +75,13 @@ export default async function AdminSettingsPage({
         brandLogoSaved: t('brandLogoSaved'),
         brandLogoLoading: t('brandLogoLoading'),
         brandLogoError: t('brandLogoError'),
-        fileError: t('fileError')
+        fileError: t('fileError'),
+        exportTitle: t('exportTitle'),
+        exportHint: t('exportHint'),
+        exportButton: t('exportButton'),
+        exportWorking: t('exportWorking'),
+        exportDone: t('exportDone'),
+        exportError: t('exportError')
       }}
     />
   );

@@ -23,7 +23,7 @@ export default function NotFound() {
               priority
             />
           </Link>
-          <Link className="not-found-header-link" href="/en/search">
+          <Link className="not-found-header-link" href="/en/catalog">
             Browse the collection
           </Link>
         </div>
@@ -36,7 +36,7 @@ export default function NotFound() {
         </p>
         <div className="not-found-actions">
           <Link className="not-found-primary" href="/en">Back to the homepage</Link>
-          <Link className="not-found-secondary" href="/en/search">Browse the collection</Link>
+          <Link className="not-found-secondary" href="/en/catalog">Browse the collection</Link>
         </div>
       </main>
     </>

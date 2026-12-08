@@ -42,15 +42,15 @@ export async function StoreFooter({locale}: {locale: string}) {
 
             <nav className="store-footer-links" aria-label={t('explore')}>
               <h2>{t('explore')}</h2>
-              <Link href={`/${locale}/search`}>{t('browse')}</Link>
-              <Link href={`/${locale}/search?format=ebook`}>{home('ebooks')}</Link>
-              <Link href={`/${locale}/search?format=paperback`}>{home('paperbacks')}</Link>
+              <Link href={`/${locale}/catalog`}>{t('browse')}</Link>
+              <Link href={`/${locale}/ebooks`}>{home('ebooks')}</Link>
+              <Link href={`/${locale}/catalog?format=paperback`}>{home('paperbacks')}</Link>
             </nav>
 
             <nav className="store-footer-links" aria-label={t('books')}>
               <h2>{t('books')}</h2>
               <Link href={`/${locale}/notebooks`}>{home('notebooks')}</Link>
-              <Link href={`/${locale}/search?category=coloring`}>{home('coloringBooks')}</Link>
+              <Link href={`/${locale}/catalog?category=coloring`}>{home('coloringBooks')}</Link>
               <Link href={`/${locale}/audiobooks`}>{home('audiobooksLink')}</Link>
               <Link href={`/${locale}/journals`}>{home('journalsLink')}</Link>
               <Link href={`/${locale}/workbooks`}>{home('workbooksLink')}</Link>

@@ -125,7 +125,7 @@ export function CheckoutForm({
       {state === 'ready' && items.length === 0 && (
         <section className="dashboard-section cart-empty-state">
           <p className="shelf-message">{labels.empty}</p>
-          <Link className="portal-primary-button cart-continue-button" href={`/${locale}/search`}>
+          <Link className="portal-primary-button cart-continue-button" href={`/${locale}/catalog`}>
             {labels.browse}
           </Link>
         </section>
