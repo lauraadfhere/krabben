@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import {getTranslations, setRequestLocale} from 'next-intl/server';
 import Link from 'next/link';
 import {AuthForm, type AuthMessages} from '@/components/auth-form';
@@ -37,12 +38,28 @@ export default async function AdminAccessPage({
   };
 
   return (
-    <main className="portal-page">
-      <header className="portal-header">
-        <Link className="portal-brand" href={`/${locale}`}>Krabben Books</Link>
-        <Link className="portal-back-link" href={`/${locale}`}>{t('backToStore')}</Link>
+    <main className="portal-page auth-entry-page">
+      <header className="auth-entry-topbar">
+        <Link className="auth-entry-back" href={`/${locale}`}>{t('backToStore')}</Link>
       </header>
-      <AuthForm audience="admin" locale={locale} messages={messages} />
+      <div className="auth-stage">
+        <aside className="auth-scene auth-scene-admin">
+          <Image
+            className="auth-scene-logo"
+            src="/krabben-books-horizontal.png"
+            alt="Krabben Books"
+            width={7880}
+            height={1865}
+            sizes="(max-width: 900px) 150px, 225px"
+            unoptimized
+          />
+          <h1>{t('admin')}</h1>
+          <p className="auth-scene-copy">{t('welcomeNote')}</p>
+        </aside>
+        <div className="auth-card-pane">
+          <AuthForm audience="admin" locale={locale} messages={messages} />
+        </div>
+      </div>
     </main>
   );
 }
