@@ -332,7 +332,22 @@
     "welcomeEyebrow": "A little space for a good story",
     "welcomeTitle": "Find your next chapter.",
     "welcomeCopy": "Sign in to keep your reading list close, follow your orders, and pick up where you left off.",
-    "welcomeNote": "Thoughtful reads for curious minds."
+    "welcomeNote": "Thoughtful reads for curious minds.",
+    "forgotPassword": "Forgot your password?",
+    "forgotTitle": "Reset your password",
+    "forgotIntro": "Enter your email address and we will send you a link to reset it.",
+    "sendResetLink": "Send reset link",
+    "sendingReset": "Sending link…",
+    "resetSent": "If an account exists for that address, a reset link is on its way.",
+    "backToSignIn": "Back to sign in",
+    "resetTitle": "Choose a new password",
+    "newPassword": "New password",
+    "resetPassword": "Reset password",
+    "resetting": "Resetting…",
+    "resetDone": "Password updated",
+    "resetDoneBody": "Your password has been changed. You are signed in.",
+    "invalidResetLink": "This reset link is invalid or has expired. Request a new one.",
+    "goToAccount": "Go to your account"
   },
   "Footer": {
     "description": "Thoughtful reads for curious minds.",

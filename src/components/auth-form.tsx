@@ -23,6 +23,13 @@ export type AuthMessages = {
   switchToLogin: string;
   noAdminAccess: string;
   tryAgain: string;
+  forgotPassword: string;
+  forgotTitle: string;
+  forgotIntro: string;
+  sendResetLink: string;
+  sendingReset: string;
+  resetSent: string;
+  backToSignIn: string;
 };
 
 type AuthFormProps = {
@@ -34,11 +41,13 @@ type AuthFormProps = {
 
 export function AuthForm({locale, audience, messages, returnTo}: AuthFormProps) {
   const router = useRouter();
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
   const isRegistering = audience === 'account' && mode === 'register';
+  const isForgot = audience === 'account' && mode === 'forgot';
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -87,10 +96,74 @@ export function AuthForm({locale, audience, messages, returnTo}: AuthFormProps) 
     }
   }
 
+  async function requestReset(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError('');
+    setIsSubmitting(true);
+
+    try {
+      const formData = new FormData(event.currentTarget);
+      const response = await fetch('/api/auth/forgot-password', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({email: formData.get('email'), locale})
+      });
+      if (!response.ok) {
+        const result = await response.json() as {error?: string};
+        setError(result.error ?? messages.tryAgain);
+        return;
+      }
+      setResetSent(true);
+    } catch {
+      setError(messages.tryAgain);
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   return (
     <section className={`portal-panel${audience === 'account' ? ' auth-entry-card' : ''}`}>
       {audience === 'admin' && <p className="portal-eyebrow">{messages.admin}</p>}
-      <h1>{isRegistering ? messages.register : messages.login}</h1>
+      <h1>{isRegistering ? messages.register : isForgot ? messages.forgotTitle : messages.login}</h1>
+
+      {isForgot && (resetSent ? (
+        <>
+          <p className="portal-success" role="status">{messages.resetSent}</p>
+          <p className="portal-switch">
+            <button
+              className="portal-text-button"
+              onClick={() => {setMode('login'); setResetSent(false);}}
+              type="button"
+            >
+              {messages.backToSignIn}
+            </button>
+          </p>
+        </>
+      ) : (
+        <>
+          <p className="auth-forgot-intro">{messages.forgotIntro}</p>
+          <form className="portal-form" onSubmit={requestReset}>
+            <label>
+              <span>{messages.email}</span>
+              <input autoComplete="email" name="email" type="email" required />
+            </label>
+            {error && <p className="portal-error" role="alert">{error}</p>}
+            <button className="portal-primary-button" disabled={isSubmitting} type="submit">
+              {isSubmitting ? messages.sendingReset : messages.sendResetLink}
+            </button>
+          </form>
+          <p className="portal-switch">
+            <button
+              className="portal-text-button"
+              onClick={() => {setMode('login'); setError('');}}
+              type="button"
+            >
+              {messages.backToSignIn}
+            </button>
+          </p>
+        </>
+      ))}
+      {!isForgot && (<>
       <form className="portal-form" onSubmit={submit}>
         {isRegistering && (
           <label>
@@ -123,6 +196,17 @@ export function AuthForm({locale, audience, messages, returnTo}: AuthFormProps) 
             required
           />
         </label>
+        {audience === 'account' && mode === 'login' && (
+          <p className="auth-forgot-row">
+            <button
+              className="portal-text-button"
+              onClick={() => {setMode('forgot'); setError('');}}
+              type="button"
+            >
+              {messages.forgotPassword}
+            </button>
+          </p>
+        )}
         {error && <p className="portal-error" role="alert">{error}</p>}
         <button className="portal-primary-button" disabled={isSubmitting} type="submit">
           {isSubmitting
@@ -153,6 +237,7 @@ export function AuthForm({locale, audience, messages, returnTo}: AuthFormProps) 
           </Link>
         </p>
       )}
+      </>)}
     </section>
   );
 }

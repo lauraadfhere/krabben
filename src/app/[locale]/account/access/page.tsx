@@ -18,6 +18,7 @@ export default async function AccountAccessPage({
   const [{locale}, query] = await Promise.all([params, searchParams]);
   setRequestLocale(locale);
   const t = await getTranslations('Auth');
+  const footerT = await getTranslations('Footer');
   const messages: AuthMessages = {
     account: t('account'),
     admin: t('admin'),
@@ -36,7 +37,14 @@ export default async function AccountAccessPage({
     switchToRegister: t('switchToRegister'),
     switchToLogin: t('switchToLogin'),
     noAdminAccess: t('noAdminAccess'),
-    tryAgain: t('tryAgain')
+    tryAgain: t('tryAgain'),
+    forgotPassword: t('forgotPassword'),
+    forgotTitle: t('forgotTitle'),
+    forgotIntro: t('forgotIntro'),
+    sendResetLink: t('sendResetLink'),
+    sendingReset: t('sendingReset'),
+    resetSent: t('resetSent'),
+    backToSignIn: t('backToSignIn')
   };
 
   return (
@@ -62,6 +70,11 @@ export default async function AccountAccessPage({
           returnTo={query.next === `/${locale}/checkout` ? query.next : undefined}
         />
       </div>
+      <footer className="auth-entry-footer">
+        <Link href={`/${locale}/privacy`}>{footerT('privacy')}</Link>
+        <span aria-hidden="true">·</span>
+        <Link href={`/${locale}/terms`}>{footerT('terms')}</Link>
+      </footer>
     </main>
   );
 }

@@ -15,6 +15,7 @@ export default async function AdminAccessPage({
   const {locale} = await params;
   setRequestLocale(locale);
   const t = await getTranslations('Auth');
+  const footerT = await getTranslations('Footer');
   const messages: AuthMessages = {
     account: t('account'),
     admin: t('admin'),
@@ -33,7 +34,14 @@ export default async function AdminAccessPage({
     switchToRegister: t('switchToRegister'),
     switchToLogin: t('switchToLogin'),
     noAdminAccess: t('noAdminAccess'),
-    tryAgain: t('tryAgain')
+    tryAgain: t('tryAgain'),
+    forgotPassword: t('forgotPassword'),
+    forgotTitle: t('forgotTitle'),
+    forgotIntro: t('forgotIntro'),
+    sendResetLink: t('sendResetLink'),
+    sendingReset: t('sendingReset'),
+    resetSent: t('resetSent'),
+    backToSignIn: t('backToSignIn')
   };
 
   return (
@@ -43,6 +51,11 @@ export default async function AdminAccessPage({
         <Link className="portal-back-link" href={`/${locale}`}>{t('backToStore')}</Link>
       </header>
       <AuthForm audience="admin" locale={locale} messages={messages} />
+      <footer className="auth-entry-footer">
+        <Link href={`/${locale}/privacy`}>{footerT('privacy')}</Link>
+        <span aria-hidden="true">·</span>
+        <Link href={`/${locale}/terms`}>{footerT('terms')}</Link>
+      </footer>
     </main>
   );
 }

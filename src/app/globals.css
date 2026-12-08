@@ -2568,6 +2568,37 @@ html[dir="rtl"] .home-faq-list details > p {
   text-underline-offset: 2px;
 }
 
+.auth-forgot-row {
+  margin-top: -0.5rem;
+  text-align: end;
+}
+
+.auth-forgot-intro {
+  margin-top: 0.6rem;
+  color: #57574f;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.auth-entry-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1.75rem 0 0.5rem;
+  color: #8a887f;
+  font-size: 0.8rem;
+}
+
+.auth-entry-footer a {
+  color: #57574f;
+  text-underline-offset: 3px;
+}
+
+.auth-entry-footer a:hover {
+  color: var(--ink);
+}
+
 .portal-panel h1,
 .dashboard-intro h1 {
   margin-top: 0.55rem;
@@ -2667,6 +2698,14 @@ html[dir="rtl"] .home-faq-list details > p {
 
 .portal-error {
   font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.portal-success {
+  margin-top: 1rem;
+  color: #245c32;
+  font-size: 0.86rem;
+  font-weight: 600;
   line-height: 1.5;
 }
 

@@ -25,6 +25,12 @@ type EmailCopy = {
   newsletterTitle: string;
   newsletterBody: string;
   newsletterUnsubscribe: string;
+  resetSubject: string;
+  resetTitle: string;
+  resetGreeting: (name: string) => string;
+  resetBody: string;
+  resetLink: string;
+  resetExpiry: string;
 };
 
 const emailCopy: Record<EmailLocale, EmailCopy> = {
@@ -51,6 +57,12 @@ const emailCopy: Record<EmailLocale, EmailCopy> = {
     newsletterTitle: 'Thanks for subscribing',
     newsletterBody: 'You will receive occasional book and notebook recommendations from Krabben Books. If you did not request this, use the link below to unsubscribe.',
     newsletterUnsubscribe: 'Unsubscribe',
+    resetSubject: 'Reset your Krabben Books password',
+    resetTitle: 'Reset your password',
+    resetGreeting: (name) => `Hello ${name},`,
+    resetBody: 'We received a request to reset your password. Use the button below to choose a new one.',
+    resetLink: 'Choose a new password',
+    resetExpiry: 'This link expires in 1 hour. If you did not request a reset, you can ignore this email.',
   },
   fr: {
     welcomeSubject: 'Bienvenue chez Krabben Books',
@@ -75,6 +87,12 @@ const emailCopy: Record<EmailLocale, EmailCopy> = {
     newsletterTitle: 'Merci pour votre inscription',
     newsletterBody: 'Vous recevrez de temps en temps des recommandations de livres et de carnets de Krabben Books. Si vous n’êtes pas à l’origine de cette demande, utilisez le lien ci-dessous pour vous désinscrire.',
     newsletterUnsubscribe: 'Se désinscrire',
+    resetSubject: 'Réinitialisez votre mot de passe Krabben Books',
+    resetTitle: 'Réinitialiser votre mot de passe',
+    resetGreeting: (name) => `Bonjour ${name},`,
+    resetBody: 'Nous avons reçu une demande de réinitialisation de votre mot de passe. Utilisez le bouton ci-dessous pour en choisir un nouveau.',
+    resetLink: 'Choisir un nouveau mot de passe',
+    resetExpiry: 'Ce lien expire dans 1 heure. Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail.',
   },
   ar: {
     welcomeSubject: 'مرحبًا بك في كتب كرابن',
@@ -99,6 +117,12 @@ const emailCopy: Record<EmailLocale, EmailCopy> = {
     newsletterTitle: 'شكرًا لاشتراكك',
     newsletterBody: 'ستصلك من حين لآخر توصيات بالكتب والدفاتر من كتب كرابن. إذا لم تطلب ذلك، استخدم الرابط أدناه لإلغاء الاشتراك.',
     newsletterUnsubscribe: 'إلغاء الاشتراك',
+    resetSubject: 'إعادة تعيين كلمة مرور كتب كرابن',
+    resetTitle: 'إعادة تعيين كلمة المرور',
+    resetGreeting: (name) => `مرحبًا ${name}،`,
+    resetBody: 'تلقّينا طلبًا لإعادة تعيين كلمة المرور الخاصة بك. استخدم الزر أدناه لاختيار كلمة مرور جديدة.',
+    resetLink: 'اختيار كلمة مرور جديدة',
+    resetExpiry: 'تنتهي صلاحية هذا الرابط خلال ساعة واحدة. إذا لم تطلب إعادة التعيين، يمكنك تجاهل هذا البريد.',
   },
 };
 
@@ -341,6 +365,44 @@ export function sendNewsletterConfirmationEmail({
   );
   const text = [copy.newsletterTitle, '', copy.newsletterBody, `${copy.newsletterUnsubscribe}: ${unsubscribeUrl}`, '', copy.signoff].join('\n');
   return sendEmail({to: email, subject: copy.newsletterSubject, text, html});
+}
+
+export function sendPasswordResetEmail({
+  email,
+  name,
+  locale: rawLocale,
+  userId,
+  secret
+}: {email: string; name: string; locale: string; userId: string; secret: string}): Promise<boolean> {
+  try {
+    const locale = normalizeLocale(rawLocale);
+    const copy = emailCopy[locale];
+    const resetUrl = `${siteUrl}/${locale}/account/reset?userId=${encodeURIComponent(userId)}&secret=${encodeURIComponent(secret)}`;
+    const html = renderHtml(
+      locale,
+      copy.resetTitle,
+      `${paragraph(copy.resetGreeting(name))}
+        ${paragraph(copy.resetBody)}
+        <p style="margin:24px 0 0;">
+          <a href="${escapeHtml(resetUrl)}" style="display:inline-block;padding:12px 18px;background:#ffd612;color:#171717;font-size:15px;font-weight:700;text-decoration:none;">${escapeHtml(copy.resetLink)}</a>
+        </p>
+        ${paragraph(copy.resetExpiry)}`
+    );
+    const text = [
+      copy.resetTitle,
+      '',
+      copy.resetGreeting(name),
+      copy.resetBody,
+      `${copy.resetLink}: ${resetUrl}`,
+      copy.resetExpiry,
+      '',
+      copy.signoff,
+    ].join('\n');
+    return sendEmail({to: email, subject: copy.resetSubject, text, html});
+  } catch (error) {
+    console.error('Unable to prepare the password reset email.', error);
+    return Promise.resolve(false);
+  }
 }
 
 /**
