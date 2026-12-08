@@ -88,7 +88,7 @@ export function AuthForm({locale, audience, messages, returnTo}: AuthFormProps) 
   }
 
   return (
-    <section className="portal-panel auth-entry-card">
+    <section className={`portal-panel${audience === 'account' ? ' auth-entry-card' : ''}`}>
       {audience === 'admin' && <p className="portal-eyebrow">{messages.admin}</p>}
       <h1>{isRegistering ? messages.register : messages.login}</h1>
       <form className="portal-form" onSubmit={submit}>

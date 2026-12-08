@@ -41,32 +41,26 @@ export default async function AccountAccessPage({
 
   return (
     <main className="portal-page auth-entry-page">
-      <header className="auth-entry-topbar">
-        <Link className="auth-entry-back" href={`/${locale}`}>{t('backToStore')}</Link>
-      </header>
-      <div className="auth-stage">
-        <aside className="auth-scene">
+      <header className="portal-header auth-entry-header">
+        <Link className="portal-brand-logo" href={`/${locale}`} aria-label={t('backToStore')}>
           <Image
-            className="auth-scene-logo"
             src="/krabben-books-horizontal.png"
             alt="Krabben Books"
             width={7880}
             height={1865}
-            sizes="(max-width: 900px) 150px, 225px"
+            sizes="(max-width: 600px) 155px, 220px"
             unoptimized
           />
-          <h1>{t('welcomeTitle')}</h1>
-          <p className="auth-scene-copy">{t('welcomeCopy')}</p>
-          <p className="auth-scene-note">{t('welcomeNote')}</p>
-        </aside>
-        <div className="auth-card-pane">
-          <AuthForm
-            audience="account"
-            locale={locale}
-            messages={messages}
-            returnTo={query.next === `/${locale}/checkout` ? query.next : undefined}
-          />
-        </div>
+        </Link>
+        <Link className="portal-back-link" href={`/${locale}`}>{t('backToStore')}</Link>
+      </header>
+      <div className="auth-entry-layout">
+        <AuthForm
+          audience="account"
+          locale={locale}
+          messages={messages}
+          returnTo={query.next === `/${locale}/checkout` ? query.next : undefined}
+        />
       </div>
     </main>
   );
