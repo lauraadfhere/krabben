@@ -37,6 +37,7 @@ type AccountMessages = {
   signOut: string;
   backToStore: string;
   download: string;
+  read: string;
   savedBooks: string;
   savedBooksEmpty: string;
   viewSavedBook: string;
@@ -304,9 +305,14 @@ export function AccountDashboard({
                   <li key={`${order.$id}-${item.bookId}-${index}`}>
                     <span>{item.title}</span>
                     {item.format === 'ebook' && ['paid', 'processing', 'fulfilled'].includes(order.status) && (
-                      <a className="portal-text-button" href={`/api/account/download/${encodeURIComponent(item.bookId)}`}>
-                        {messages.download}
-                      </a>
+                      <span className="customer-order-links">
+                        <Link className="portal-text-button" href={`/${locale}/read/${encodeURIComponent(item.bookId)}`}>
+                          {messages.read}
+                        </Link>
+                        <a className="portal-text-button" href={`/api/account/download/${encodeURIComponent(item.bookId)}`}>
+                          {messages.download}
+                        </a>
+                      </span>
                     )}
                   </li>
                 ))}

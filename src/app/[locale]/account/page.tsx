@@ -40,6 +40,7 @@ async function AccountContent({locale}: {locale: string}) {
     signOut: t('signOut'),
     backToStore: t('backToStore'),
     download: t('download'),
+    read: t('read'),
     savedBooks: t('savedBooks'),
     savedBooksEmpty: t('savedBooksEmpty'),
     viewSavedBook: t('viewSavedBook'),
