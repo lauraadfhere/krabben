@@ -10,8 +10,8 @@ import type {
   OrderDocument,
   OrderStatus
 } from '@/lib/store/types';
-import {useTranslations} from 'next-intl';
 import {SignOutButton} from '@/components/auth-form';
+import {AdminNav} from '@/components/admin-nav';
 
 type AdminMessages = {
   title: string;
@@ -147,7 +147,6 @@ export function AdminDashboard({
   orders: startingOrders,
   messages
 }: AdminDashboardProps) {
-  const catalogT = useTranslations('AdminCatalog');
   const [books] = useState(startingBooks);
   const [groups, setGroups] = useState(startingGroups);
   const [reviews, setReviews] = useState(startingReviews);
@@ -305,18 +304,7 @@ export function AdminDashboard({
             sizes="(max-width: 760px) 155px, 180px"
           />
         </a>
-        <nav className="admin-topbar-nav" aria-label={messages.dashboardNavigation}>
-          <a href={`/${locale}/admin/catalog`}>{catalogT('nav.overview')}</a>
-          <a href={`/${locale}/admin/books`}>{messages.inventory}</a>
-          <a href={`/${locale}/admin/bundles`}>{messages.bundlePages}</a>
-          <a href="#orders">{messages.orders}</a>
-          <a href="#book-groups">{messages.bookGroups}</a>
-          <a href="#review-moderation">{messages.reviews}</a>
-          <a href={`/${locale}/admin/media`}>{messages.mediaLibrary}</a>
-          <a href={`/${locale}/admin/pages`}>{messages.managePages}</a>
-          <a href={`/${locale}/admin/analytics`}>{catalogT('nav.analytics')}</a>
-          <a href={`/${locale}/admin/settings`}>{messages.settings}</a>
-        </nav>
+        <AdminNav locale={locale} active="dashboard" />
         <div className="portal-header-actions">
           <div className="admin-header-search">
             <button

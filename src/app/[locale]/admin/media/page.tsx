@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {MediaLibrary} from '@/components/media-library';
+import {AdminNav} from '@/components/admin-nav';
 import {SignOutButton} from '@/components/auth-form';
 import {getCurrentUser, storeAdminLabel} from '@/lib/appwrite/server';
 import {routing} from '@/i18n/routing';
@@ -52,10 +53,7 @@ export default async function AdminMediaPage({
             sizes="(max-width: 760px) 155px, 180px"
           />
         </Link>
-        <nav className="admin-topbar-nav" aria-label={t('dashboardNavigation')}>
-          <Link href={`/${locale}/admin`}>{t('backToAdmin')}</Link>
-          <Link href={`/${locale}/admin/settings`}>{t('settings')}</Link>
-        </nav>
+        <AdminNav locale={locale} active="media" />
         <div className="portal-header-actions">
           <SignOutButton label={t('signOut')} iconOnly />
         </div>

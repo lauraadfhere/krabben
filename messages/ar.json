@@ -615,7 +615,8 @@
     "exportButton": "تنزيل تصدير JSON",
     "exportWorking": "جارٍ تجهيز التصدير…",
     "exportDone": "تم تنزيل التصدير.",
-    "exportError": "فشل التصدير. حاول مرة أخرى."
+    "exportError": "فشل التصدير. حاول مرة أخرى.",
+    "more": "المزيد"
   },
   "Media": {
     "eyebrow": "إدارة المتجر",

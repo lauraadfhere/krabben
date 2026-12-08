@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {AdminBookManager} from '@/components/admin-book-manager';
+import {AdminNav} from '@/components/admin-nav';
 import {SignOutButton} from '@/components/auth-form';
 import {
   appwriteConfig,
@@ -76,10 +77,7 @@ export default async function AdminBooksPage({
             sizes="(max-width: 760px) 155px, 180px"
           />
         </Link>
-        <nav className="admin-topbar-nav" aria-label={t('dashboardNavigation')}>
-          <Link href={`/${locale}/admin`}>{t('backToAdmin')}</Link>
-          <Link href={`/${locale}/admin/settings`}>{t('settings')}</Link>
-        </nav>
+        <AdminNav locale={locale} active="products" />
         <div className="portal-header-actions">
           <SignOutButton label={t('signOut')} iconOnly />
         </div>

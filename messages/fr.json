@@ -615,7 +615,8 @@
     "exportButton": "Télécharger l’export JSON",
     "exportWorking": "Préparation de l’export…",
     "exportDone": "Export téléchargé.",
-    "exportError": "Échec de l’export. Veuillez réessayer."
+    "exportError": "Échec de l’export. Veuillez réessayer.",
+    "more": "Plus"
   },
   "Media": {
     "eyebrow": "Administration de la boutique",

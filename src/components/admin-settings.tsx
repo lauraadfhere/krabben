@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {FormEvent, useEffect, useState} from 'react';
 import {SignOutButton} from '@/components/auth-form';
+import {AdminNav} from '@/components/admin-nav';
 
 type AdminSettingsMessages = {
   dashboardNavigation: string;
@@ -202,12 +203,7 @@ export function AdminSettings({
             sizes="(max-width: 760px) 155px, 180px"
           />
         </Link>
-        <nav className="admin-topbar-nav" aria-label={messages.dashboardNavigation}>
-          <Link href={`/${locale}/admin`}>{messages.dashboard}</Link>
-          <Link href={`/${locale}/admin/media`}>{messages.mediaLibrary}</Link>
-          <Link href={`/${locale}/admin/pages`}>{messages.managePages}</Link>
-          <Link aria-current="page" href={`/${locale}/admin/settings`}>{messages.settings}</Link>
-        </nav>
+        <AdminNav locale={locale} active="settings" />
         <div className="portal-header-actions">
           <SignOutButton label={messages.signOut} iconOnly />
         </div>

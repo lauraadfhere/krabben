@@ -615,7 +615,8 @@
     "exportButton": "Download JSON export",
     "exportWorking": "Preparing export…",
     "exportDone": "Export downloaded.",
-    "exportError": "Export failed. Please try again."
+    "exportError": "Export failed. Please try again.",
+    "more": "More"
   },
   "Media": {
     "eyebrow": "Store administration",

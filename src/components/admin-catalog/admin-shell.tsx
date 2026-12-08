@@ -4,6 +4,7 @@ import {redirect} from 'next/navigation';
 import {getTranslations} from 'next-intl/server';
 import {Query, type Models} from 'node-appwrite';
 import {SignOutButton} from '@/components/auth-form';
+import {AdminNav} from '@/components/admin-nav';
 import type {RefOption, RefOptions} from '@/components/admin-catalog/field-input';
 import {appwriteConfig, createAdminDatabases} from '@/lib/appwrite/server';
 import {entityCollectionId, listAllOrEmpty} from '@/lib/catalog/admin';
@@ -54,9 +55,16 @@ export async function AdminShell({
         <Link className="portal-brand-logo admin-brand-logo" href={`/${locale}/admin`} aria-label="Krabben Books">
           <Image src="/krabben-books-horizontal.png" alt="Krabben Books" width={7880} height={1865} sizes="180px" />
         </Link>
-        <nav className="admin-topbar-nav" aria-label={t('navigation')}>
-          <Link href={`/${locale}/admin`}>{adminT('backToAdmin')}</Link>
-        </nav>
+        <AdminNav
+          locale={locale}
+          active={
+            active === 'overview' ? 'catalog'
+              : active === 'products' ? 'products'
+                : active === 'analytics' ? 'analytics'
+                  : active === 'audit' ? 'audit'
+                    : undefined
+          }
+        />
         <div className="portal-header-actions">
           <SignOutButton label={adminT('signOut')} iconOnly />
         </div>

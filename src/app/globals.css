@@ -3674,20 +3674,78 @@ html[dir="rtl"] .home-faq-list details > p {
   gap: 0.2rem;
 }
 
-.admin-topbar-nav a {
+.admin-topbar-nav a,
+.admin-nav-more-button {
   display: flex;
   align-items: center;
   padding: 0.65rem 0.85rem;
+  border: 0;
   color: rgba(255, 255, 255, 0.86);
+  background: transparent;
+  font: inherit;
   font-size: 0.8rem;
   font-weight: 600;
+  cursor: pointer;
 }
 
 .admin-topbar-nav a:hover,
 .admin-topbar-nav a:focus-visible,
-.admin-topbar-nav a[aria-current="page"] {
+.admin-topbar-nav a[aria-current="page"],
+.admin-nav-more-button:hover,
+.admin-nav-more-button:focus-visible,
+.admin-nav-more-button[aria-expanded="true"],
+.admin-nav-more-button[aria-current="page"] {
   color: #fff;
   background: rgba(255, 255, 255, 0.12);
+}
+
+.admin-nav-more {
+  display: flex;
+  position: relative;
+  align-items: stretch;
+}
+
+.admin-nav-more-caret {
+  width: 8px;
+  height: 5px;
+  margin-inline-start: 0.3rem;
+  transition: transform 160ms ease;
+}
+
+.admin-nav-more-caret[data-open] {
+  transform: rotate(180deg);
+}
+
+.admin-nav-more-menu {
+  position: absolute;
+  z-index: 30;
+  top: 100%;
+  inset-inline-end: 0;
+  display: grid;
+  min-width: 190px;
+  padding: 0.45rem;
+  border: 1px solid #dedacc;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(20, 18, 12, 0.18);
+}
+
+.admin-nav-more-menu a {
+  display: block;
+  padding: 0.6rem 0.7rem;
+  color: #211d0e;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.admin-nav-more-menu a:hover,
+.admin-nav-more-menu a:focus-visible {
+  color: #211d0e;
+  background: #f2ecd8;
+}
+
+.admin-nav-more-menu a[aria-current="page"] {
+  color: #211d0e;
+  background: #ffe98d;
 }
 
 .admin-topbar .portal-header-actions {

@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {FormEvent, useEffect, useRef, useState} from 'react';
 import {SignOutButton} from '@/components/auth-form';
+import {AdminNav} from '@/components/admin-nav';
 import {AdminEditorIcon, type AdminEditorIconName} from '@/components/admin-editor-icon';
 import type {PolicyContent, PolicySlug} from '@/lib/policy-content';
 
@@ -163,11 +164,7 @@ export function AdminPages({
         <Link className="portal-brand-logo admin-brand-logo" href={`/${locale}`} aria-label="Krabben Books">
           <Image src={logoUrl} alt="Krabben Books" width={7880} height={1865} sizes="(max-width: 760px) 155px, 180px" unoptimized />
         </Link>
-        <nav className="admin-topbar-nav" aria-label={messages.dashboardNavigation}>
-          <Link href={`/${locale}/admin`}>{messages.dashboard}</Link>
-          <Link aria-current="page" href={`/${locale}/admin/pages`}>{messages.pages}</Link>
-          <Link href={`/${locale}/admin/settings`}>{messages.settings}</Link>
-        </nav>
+        <AdminNav locale={locale} active="pages" />
         <div className="portal-header-actions">
           <SignOutButton label={messages.signOut} iconOnly />
         </div>

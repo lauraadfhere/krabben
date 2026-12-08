@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {notFound, redirect} from 'next/navigation';
 import {AdminBookEditor} from '@/components/admin-book-editor';
+import {AdminNav} from '@/components/admin-nav';
 import {SignOutButton} from '@/components/auth-form';
 import {editorLabels} from '@/lib/admin-book-editor-labels';
 import {
@@ -66,10 +67,7 @@ export default async function EditAdminBookPage({
         <Link className="portal-brand-logo admin-brand-logo" href={`/${locale}`} aria-label="Krabben Books">
           <Image src="/krabben-books-horizontal.png" alt="Krabben Books" width={7880} height={1865} sizes="(max-width: 760px) 155px, 180px" />
         </Link>
-        <nav className="admin-topbar-nav" aria-label={t('dashboardNavigation')}>
-          <Link href={`/${locale}/admin`}>{t('backToAdmin')}</Link>
-          <Link href={`/${locale}/admin/books`}>{t('inventory')}</Link>
-        </nav>
+        <AdminNav locale={locale} active="products" />
         <div className="portal-header-actions">
           <SignOutButton label={t('signOut')} iconOnly />
         </div>
