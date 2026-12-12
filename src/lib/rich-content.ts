@@ -10,18 +10,25 @@ export function sanitizeRichContent(
 
   const allowedTags = [
     'h2', 'h3', 'h4', 'p', 'br', 'strong', 'b', 'em', 'i', 'u', 's',
-    'ul', 'ol', 'li', 'blockquote', 'a', 'img', 'figure', 'figcaption', 'hr'
+    'ul', 'ol', 'li', 'blockquote', 'a', 'img', 'figure', 'figcaption', 'hr',
+    'div', 'span', 'section', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'cite'
   ];
   if (allowVideoEmbeds) allowedTags.push('video', 'source', 'iframe');
 
   const sanitized = sanitizeHtml(value, {
     allowedTags,
     allowedAttributes: {
+      '*': ['class'],
       a: ['href', 'target', 'rel'],
       img: ['src', 'alt', 'width', 'height'],
+      th: ['colspan', 'rowspan', 'scope'],
+      td: ['colspan', 'rowspan'],
       video: ['controls', 'playsinline', 'preload', 'width', 'height', 'src'],
       source: ['src', 'type'],
       iframe: ['src', 'title', 'allow', 'allowfullscreen', 'loading', 'referrerpolicy']
+    },
+    allowedClasses: {
+      '*': [/^aplus(-[a-z0-9]+)*$/]
     },
     allowedIframeHostnames: allowVideoEmbeds ? embedHosts : [],
     allowedSchemes: ['https'],

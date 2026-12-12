@@ -619,7 +619,16 @@
     "exportError": "Échec de l’export. Veuillez réessayer.",
     "more": "Plus",
     "aPlusContent": "Contenu A+ (section enrichie style Amazon)",
-    "aPlusContentHint": "Contenu de marque optionnel affiché dans un bandeau « De l’éditeur » — titres, images, listes d’atouts."
+    "aPlusContentHint": "Contenu de marque optionnel affiché dans un bandeau « De l’éditeur » — titres, images, listes d’atouts.",
+    "aPlusModules": "Insérer un module",
+    "aplusModule_hero": "Image bannière + titre",
+    "aplusModule_split": "Image + texte",
+    "aplusModule_splitFlip": "Texte + image",
+    "aplusModule_highlights": "Trois points forts",
+    "aplusModule_quote": "Citation",
+    "aplusModule_specs": "Tableau des caractéristiques",
+    "aplusModule_banner": "Bandeau d’accroche",
+    "aplusModule_image": "Image pleine largeur"
   },
   "Media": {
     "eyebrow": "Administration de la boutique",
@@ -1272,7 +1281,7 @@
     },
     "hints": {
       "image": "Paste an image URL from the Media library (res.cloudinary.com).",
-      "html": "Basic HTML is allowed (headings, paragraphs, lists, links). Unsafe markup is removed when saving.",
+      "html": "Utilisez la barre d’outils pour la mise en forme : titres, listes, liens et images. Le balisage dangereux est supprimé à l’enregistrement.",
       "slug": "Lowercase words separated by hyphens. Leave empty to generate it. Avoid changing it after publishing.",
       "allowedDomains": "Example: amazon.co.uk — subdomains such as www are allowed automatically.",
       "destinationUrl": "The exact HTTPS product page on the provider's website.",

@@ -3,13 +3,15 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
-import {FormEvent, useRef, useState, type RefObject} from 'react';
+import {FormEvent, useRef, useState} from 'react';
 import {
   coverImageUrl,
   parseRetailerLinks,
   parseRetailerLinkLines,
   type BookDocument
 } from '@/lib/store/types';
+import {RichTextEditor} from '@/components/admin-rich-text-editor';
+import {aplusModuleHtml, type AplusModuleId} from '@/lib/aplus-templates';
 
 const bookTypes = ['books', 'notebook', 'coloring-books', 'practical-books', 'activity-books', 'other'] as const;
 type BookType = typeof bookTypes[number];
@@ -36,6 +38,8 @@ type Labels = {
   richDescriptionHint: string;
   aPlusContent: string;
   aPlusContentHint: string;
+  aPlusModules: string;
+  aplusModuleNames: {id: string; name: string}[];
   insertImage: string;
   uploadingImage: string;
   editorBold: string;
@@ -117,205 +121,6 @@ async function uploadCover(file: File, fallback: string): Promise<string> {
   const result = await response.json() as {asset?: {url?: string}; error?: string};
   if (!response.ok || !result.asset?.url) throw new Error(result.error ?? fallback);
   return result.asset.url;
-}
-
-type EditorIconName = 'bold' | 'italic' | 'heading2' | 'heading3' | 'bulletList' | 'numberedList' | 'quote' | 'link' | 'image';
-
-function EditorIcon({name}: {name: EditorIconName}) {
-  const icon = {
-    bold: <path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zm0 7h7a3.5 3.5 0 0 1 0 7H7z" />,
-    italic: <><path d="M10 5h8M6 19h8M15 5 9 19" /></>,
-    heading2: <><path d="M4 5v14M12 5v14M4 12h8" /><text x="15" y="18" stroke="none" fill="currentColor" fontSize="11" fontWeight="700">2</text></>,
-    heading3: <><path d="M4 5v14M12 5v14M4 12h8" /><text x="15" y="18" stroke="none" fill="currentColor" fontSize="11" fontWeight="700">3</text></>,
-    bulletList: <><path d="M9 6h11M9 12h11M9 18h11" /><circle cx="4" cy="6" r="1" /><circle cx="4" cy="12" r="1" /><circle cx="4" cy="18" r="1" /></>,
-    numberedList: <><path d="M9 6h11M9 12h11M9 18h11" /><path d="M3 5h2v3M3 11h2l-2 2h2M3 17h2v2H3" /></>,
-    quote: <path d="M10 11H5V6h6v6l-4 6m12-7h-5V6h6v6l-4 6" />,
-    link: <><path d="M10 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.7 1.7" /><path d="M14 10.5a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 19.2l1.7-1.7" /></>,
-    image: <><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9" r="1.5" /><path d="m21 15-5-5L5 20" /></>
-  }[name];
-
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      {icon}
-    </svg>
-  );
-}
-
-type RichToolLabels = Pick<Labels,
-  'editorBold' | 'editorItalic' | 'editorHeading' | 'editorSubheading' |
-  'editorBulletList' | 'editorNumberedList' | 'editorQuote' | 'editorLinkUrl' |
-  'editorInsertLink' | 'insertImage' | 'uploadingImage' | 'fileError'>;
-
-function RichTextEditor({
-  id,
-  label,
-  hint,
-  dir,
-  initialHtml,
-  labels,
-  editorRef,
-  onError
-}: {
-  id: string;
-  label: string;
-  hint: string;
-  dir: 'ltr' | 'rtl';
-  initialHtml: string;
-  labels: RichToolLabels;
-  editorRef: RefObject<HTMLDivElement | null>;
-  onError: (message: string) => void;
-}) {
-  const imageInputRef = useRef<HTMLInputElement>(null);
-  const savedRangeRef = useRef<Range | null>(null);
-  const [uploadingImage, setUploadingImage] = useState(false);
-  const [linkUrl, setLinkUrl] = useState('');
-
-  function rememberSelection() {
-    const selection = window.getSelection();
-    if (selection?.rangeCount && editorRef.current?.contains(selection.anchorNode)) {
-      savedRangeRef.current = selection.getRangeAt(0).cloneRange();
-    }
-  }
-
-  function runCommand(command: string, value?: string) {
-    editorRef.current?.focus();
-    const selection = window.getSelection();
-    if (savedRangeRef.current && selection) {
-      selection.removeAllRanges();
-      selection.addRange(savedRangeRef.current);
-    }
-    document.execCommand(command, false, value);
-    rememberSelection();
-  }
-
-  async function insertImage(file: File) {
-    onError('');
-    setUploadingImage(true);
-    try {
-      const url = await uploadCover(file, labels.fileError);
-      const editor = editorRef.current;
-      if (!editor) return;
-      editor.focus();
-      const selection = window.getSelection();
-      if (savedRangeRef.current && selection) {
-        selection.removeAllRanges();
-        selection.addRange(savedRangeRef.current);
-      }
-      const image = document.createElement('img');
-      image.src = url;
-      image.alt = '';
-      const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
-      if (range && editor.contains(range.commonAncestorContainer)) {
-        range.deleteContents();
-        range.insertNode(image);
-        range.setStartAfter(image);
-        range.collapse(true);
-        selection?.removeAllRanges();
-        selection?.addRange(range);
-      } else {
-        editor.append(image);
-      }
-      rememberSelection();
-    } catch (caught) {
-      onError(caught instanceof Error ? caught.message : labels.fileError);
-    } finally {
-      setUploadingImage(false);
-    }
-  }
-
-  return (
-    <>
-      <label className="admin-rich-editor-label" htmlFor={id}>{label}</label>
-      <small className="form-hint">{hint}</small>
-      <div className="admin-rich-editor-toolbar" role="group" aria-label={label}>
-        <button className="admin-rich-editor-tool" type="button" aria-label={labels.editorBold} title={labels.editorBold} onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand('bold')}>
-          <EditorIcon name="bold" />
-        </button>
-        <button className="admin-rich-editor-tool" type="button" aria-label={labels.editorItalic} title={labels.editorItalic} onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand('italic')}>
-          <EditorIcon name="italic" />
-        </button>
-        <button className="admin-rich-editor-tool" type="button" aria-label={labels.editorHeading} title={labels.editorHeading} onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand('formatBlock', '<h2>')}>
-          <EditorIcon name="heading2" />
-        </button>
-        <button className="admin-rich-editor-tool" type="button" aria-label={labels.editorSubheading} title={labels.editorSubheading} onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand('formatBlock', '<h3>')}>
-          <EditorIcon name="heading3" />
-        </button>
-        <button className="admin-rich-editor-tool" type="button" aria-label={labels.editorBulletList} title={labels.editorBulletList} onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand('insertUnorderedList')}>
-          <EditorIcon name="bulletList" />
-        </button>
-        <button className="admin-rich-editor-tool" type="button" aria-label={labels.editorNumberedList} title={labels.editorNumberedList} onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand('insertOrderedList')}>
-          <EditorIcon name="numberedList" />
-        </button>
-        <button className="admin-rich-editor-tool" type="button" aria-label={labels.editorQuote} title={labels.editorQuote} onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand('formatBlock', '<blockquote>')}>
-          <EditorIcon name="quote" />
-        </button>
-        <label className="admin-rich-editor-link">
-          <span className="visually-hidden">{labels.editorLinkUrl}</span>
-          <input
-            type="url"
-            value={linkUrl}
-            onChange={(event) => setLinkUrl(event.target.value)}
-            placeholder={labels.editorLinkUrl}
-          />
-        </label>
-        <button
-          className="admin-rich-editor-tool"
-          type="button"
-          aria-label={labels.editorInsertLink}
-          title={labels.editorInsertLink}
-          disabled={!linkUrl.trim()}
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={() => {
-            if (!linkUrl.trim()) return;
-            runCommand('createLink', linkUrl);
-            setLinkUrl('');
-          }}
-        >
-          <EditorIcon name="link" />
-        </button>
-        <button
-          className="admin-rich-editor-tool"
-          type="button"
-          disabled={uploadingImage}
-          aria-label={uploadingImage ? labels.uploadingImage : labels.insertImage}
-          title={uploadingImage ? labels.uploadingImage : labels.insertImage}
-          onMouseDown={(event) => {
-            rememberSelection();
-            event.preventDefault();
-          }}
-          onClick={() => imageInputRef.current?.click()}
-        >
-          <EditorIcon name="image" />
-        </button>
-        <input
-          ref={imageInputRef}
-          className="visually-hidden"
-          type="file"
-          accept="image/png,image/jpeg,image/webp,image/gif"
-          onChange={(event) => {
-            const file = event.currentTarget.files?.[0];
-            if (file) void insertImage(file);
-            event.currentTarget.value = '';
-          }}
-        />
-      </div>
-      <div
-        id={id}
-        ref={editorRef}
-        className="admin-rich-editor-canvas"
-        contentEditable
-        suppressContentEditableWarning
-        role="textbox"
-        aria-multiline="true"
-        aria-placeholder={hint}
-        dir={dir}
-        dangerouslySetInnerHTML={{__html: initialHtml}}
-        onInput={rememberSelection}
-        onKeyUp={rememberSelection}
-        onMouseUp={rememberSelection}
-      />
-    </>
-  );
 }
 
 export function AdminBookEditor({locale, book, appwrite, labels}: Props) {
@@ -526,6 +331,14 @@ export function AdminBookEditor({locale, book, appwrite, labels}: Props) {
               labels={labels}
               editorRef={aPlusEditorRef}
               onError={setError}
+              modules={{
+                label: labels.aPlusModules,
+                items: labels.aplusModuleNames.map(({id, name}) => ({
+                  id,
+                  name,
+                  html: aplusModuleHtml(id as AplusModuleId)
+                }))
+              }}
             />
           </div>
           <label className="wide-field">

@@ -288,7 +288,7 @@ export function ProductCommunity({bookId, locale, isDemo = false}: {bookId: stri
                         <dd>
                           <span>{t('answerLabel')}</span>
                           <div>
-                            <p>{question.answer}</p>
+                            <div className="community-answer" dangerouslySetInnerHTML={{__html: question.answer}} />
                             <p className="community-meta">
                               {t('answeredBy', {
                                 name: question.answeredBy || 'Krabben Books',

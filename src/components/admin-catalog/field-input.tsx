@@ -1,7 +1,9 @@
 'use client';
 
-import {useTranslations} from 'next-intl';
+import {useRef, useState} from 'react';
+import {useLocale, useTranslations} from 'next-intl';
 import type {FieldDef} from '@/lib/catalog/entities';
+import {RichTextEditor} from '@/components/admin-rich-text-editor';
 
 export type RefOption = {id: string; label: string};
 export type RefOptions = Partial<Record<string, RefOption[]>>;
@@ -62,6 +64,10 @@ export function FieldInput({
   disabled?: boolean;
 }) {
   const labels = useCatalogLabels();
+  const editorT = useTranslations('Admin');
+  const richRef = useRef<HTMLDivElement>(null);
+  const [uploadError, setUploadError] = useState('');
+  const dir = useLocale() === 'ar' ? 'rtl' : 'ltr';
   const id = `field-${field.key}`;
   const hint = labels.hint(field.key) ||
     (field.type === 'image' ? labels.t('hints.image') : field.type === 'html' ? labels.t('hints.html') : '');
@@ -86,17 +92,46 @@ export function FieldInput({
         </div>
       );
     case 'textarea':
-    case 'html':
     case 'list':
       control = (
         <textarea
           {...common}
-          rows={field.type === 'html' ? 12 : field.type === 'list' ? 4 : 4}
+          rows={4}
           maxLength={field.type === 'list' ? undefined : field.max}
           value={String(value)}
           onChange={(event) => onChange(event.target.value)}
-          className={field.type === 'html' ? 'admin-html-input' : undefined}
         />
+      );
+      break;
+    case 'html':
+      control = (
+        <div className="admin-rich-editor">
+          <RichTextEditor
+            id={id}
+            label=""
+            hint=""
+            dir={dir}
+            initialHtml={String(value)}
+            editorRef={richRef}
+            disabled={disabled || field.readonly}
+            onChange={(html) => onChange(html)}
+            onError={setUploadError}
+            labels={{
+              editorBold: editorT('editorBold'),
+              editorItalic: editorT('editorItalic'),
+              editorHeading: editorT('editorHeading'),
+              editorSubheading: editorT('editorSubheading'),
+              editorBulletList: editorT('editorBulletList'),
+              editorNumberedList: editorT('editorNumberedList'),
+              editorQuote: editorT('editorQuote'),
+              editorLinkUrl: editorT('editorLinkUrl'),
+              editorInsertLink: editorT('editorInsertLink'),
+              insertImage: editorT('insertImage'),
+              uploadingImage: editorT('uploadingImage'),
+              fileError: editorT('fileError')
+            }}
+          />
+        </div>
       );
       break;
     case 'select':
@@ -178,6 +213,7 @@ export function FieldInput({
         <img className="admin-image-preview" src={value} alt="" width={120} height={80} />
       )}
       {hint && <p className="form-hint" id={`${id}-hint`}>{hint}</p>}
+      {uploadError && <p className="portal-error">{uploadError}</p>}
       {error && <p className="portal-error" id={`${id}-error`}>{labels.error(error)}</p>}
     </div>
   );

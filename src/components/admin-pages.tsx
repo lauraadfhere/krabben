@@ -5,7 +5,7 @@ import Link from 'next/link';
 import {FormEvent, useEffect, useRef, useState} from 'react';
 import {SignOutButton} from '@/components/auth-form';
 import {AdminNav} from '@/components/admin-nav';
-import {AdminEditorIcon, type AdminEditorIconName} from '@/components/admin-editor-icon';
+import {RichTextEditor} from '@/components/admin-rich-text-editor';
 import type {PolicyContent, PolicySlug} from '@/lib/policy-content';
 
 const policies: PolicySlug[] = ['privacy', 'terms', 'shipping-returns'];
@@ -39,17 +39,12 @@ type Messages = {
   editorBulletList: string;
   editorNumberedList: string;
   editorQuote: string;
+  editorLinkUrl: string;
+  editorInsertLink: string;
+  insertImage: string;
+  uploadingImage: string;
+  fileError: string;
 };
-
-const toolbar: Array<{command: string; icon: AdminEditorIconName; label: keyof Messages; value?: string}> = [
-  {command: 'bold', icon: 'bold', label: 'editorBold'},
-  {command: 'italic', icon: 'italic', label: 'editorItalic'},
-  {command: 'formatBlock', value: '<h2>', icon: 'heading2', label: 'editorHeading'},
-  {command: 'formatBlock', value: '<h3>', icon: 'heading3', label: 'editorSubheading'},
-  {command: 'insertUnorderedList', icon: 'bulletList', label: 'editorBulletList'},
-  {command: 'insertOrderedList', icon: 'numberedList', label: 'editorNumberedList'},
-  {command: 'formatBlock', value: '<blockquote>', icon: 'quote', label: 'editorQuote'}
-];
 
 export function AdminPages({
   locale,
@@ -69,7 +64,7 @@ export function AdminPages({
   messages: Messages;
 }) {
   const editorRef = useRef<HTMLDivElement>(null);
-  const savedRangeRef = useRef<Range | null>(null);
+
   const [policy, setPolicy] = useState(initialPolicy);
   const [selectedLocale, setSelectedLocale] = useState<Locale>(locale);
   const [content, setContent] = useState(initialContent);
@@ -91,7 +86,6 @@ export function AdminPages({
         setContent(page);
         setError('');
         setLoadedSelection(selectionKey);
-        if (editorRef.current) editorRef.current.innerHTML = page.contentHtml;
         setStatus('ready');
       })
       .catch((caught: unknown) => {
@@ -105,30 +99,6 @@ export function AdminPages({
       active = false;
     };
   }, [policy, selectedLocale, selectionKey, messages.error]);
-
-  useEffect(() => {
-    if (editorRef.current) editorRef.current.innerHTML = content.contentHtml;
-  }, [content.contentHtml]);
-
-  function rememberSelection() {
-    const selection = window.getSelection();
-    if (selection?.rangeCount && editorRef.current?.contains(selection.anchorNode)) {
-      savedRangeRef.current = selection.getRangeAt(0).cloneRange();
-    }
-  }
-
-  function runCommand(command: string, value?: string) {
-    const editor = editorRef.current;
-    if (!editor) return;
-    editor.focus();
-    const selection = window.getSelection();
-    if (savedRangeRef.current && selection) {
-      selection.removeAllRanges();
-      selection.addRange(savedRangeRef.current);
-    }
-    document.execCommand(command, false, value);
-    rememberSelection();
-  }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -233,40 +203,32 @@ export function AdminPages({
             />
           </label>
           <div className="admin-rich-editor">
-            <span className="admin-rich-editor-label">{messages.formattedContent}</span>
-            <small className="form-hint">{messages.contentHint}</small>
-            <div className="admin-rich-editor-toolbar" role="group" aria-label={messages.formattedContent}>
-              {toolbar.map(({command, icon, label, value}) => (
-                <button
-                  className="admin-rich-editor-tool"
-                  key={label}
-                  type="button"
-                  aria-label={messages[label]}
-                  title={messages[label]}
-                  disabled={busy}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => runCommand(command, value)}
-                >
-                  <AdminEditorIcon name={icon} />
-                </button>
-              ))}
-            </div>
-            <div
-              ref={editorRef}
-              className="admin-rich-editor-canvas"
-              contentEditable={!busy}
-              suppressContentEditableWarning
-              role="textbox"
-              aria-multiline="true"
-              aria-label={messages.formattedContent}
+            <RichTextEditor
+              id="page-content-editor"
+              label={messages.formattedContent}
+              hint={messages.contentHint}
               dir={selectedLocale === 'ar' ? 'rtl' : 'ltr'}
-              dangerouslySetInnerHTML={{__html: content.contentHtml}}
-              onInput={() => {
-                rememberSelection();
+              initialHtml={content.contentHtml}
+              editorRef={editorRef}
+              disabled={busy}
+              onError={setError}
+              onChange={() => {
                 if (status === 'saved') setStatus('ready');
               }}
-              onKeyUp={rememberSelection}
-              onMouseUp={rememberSelection}
+              labels={{
+                editorBold: messages.editorBold,
+                editorItalic: messages.editorItalic,
+                editorHeading: messages.editorHeading,
+                editorSubheading: messages.editorSubheading,
+                editorBulletList: messages.editorBulletList,
+                editorNumberedList: messages.editorNumberedList,
+                editorQuote: messages.editorQuote,
+                editorLinkUrl: messages.editorLinkUrl,
+                editorInsertLink: messages.editorInsertLink,
+                insertImage: messages.insertImage,
+                uploadingImage: messages.uploadingImage,
+                fileError: messages.fileError
+              }}
             />
           </div>
           <button className="portal-primary-button form-submit" type="submit" disabled={busy}>

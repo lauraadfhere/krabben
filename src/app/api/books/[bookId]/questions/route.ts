@@ -5,6 +5,7 @@ import {entityCollectionId, listAllOrEmpty} from '@/lib/catalog/admin';
 import {apiError, clientKey, handleBackendError, rateLimit, readJson} from '@/lib/catalog/server';
 import {isDocumentId} from '@/lib/catalog/validation';
 import {sendStaffNotification} from '@/lib/email/oqumail';
+import {looksLikeRichHtml, sanitizeRichContent} from '@/lib/rich-content';
 import type {BookDocument} from '@/lib/store/types';
 
 type Params = {params: Promise<{bookId: string}>};
@@ -17,6 +18,15 @@ type QuestionDoc = Models.Document & {
   answeredBy?: string;
   answeredAt?: string | null;
 };
+
+/** Renders an answer as safe HTML — stored answers may be rich or legacy plain text. */
+function answerToHtml(answer: string | undefined): string {
+  if (!answer) return '';
+  if (looksLikeRichHtml(answer)) return sanitizeRichContent(answer, {maxLength: 4000}) ?? '';
+  return (answer as string)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/\n+/g, '<br/>');
+}
 
 /** Approved, answered questions for a published product. */
 export async function GET(_request: Request, {params}: Params) {
@@ -34,7 +44,7 @@ export async function GET(_request: Request, {params}: Params) {
         $createdAt: question.$createdAt,
         question: question.question,
         askerName: question.askerName || '',
-        answer: question.answer ?? '',
+        answer: answerToHtml(question.answer),
         answeredBy: question.answeredBy ?? '',
         answeredAt: question.answeredAt ?? null
       }))

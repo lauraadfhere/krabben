@@ -619,7 +619,16 @@
     "exportError": "فشل التصدير. حاول مرة أخرى.",
     "more": "المزيد",
     "aPlusContent": "محتوى +A (قسم محسّن على طريز أمازون)",
-    "aPlusContentHint": "محتوى علامة اختياري يظهر في شريط «من الناشر» — عناوين وصور وقوائم ميزات."
+    "aPlusContentHint": "محتوى علامة اختياري يظهر في شريط «من الناشر» — عناوين وصور وقوائم ميزات.",
+    "aPlusModules": "إدراج وحدة",
+    "aplusModule_hero": "صورة بانر + عنوان",
+    "aplusModule_split": "صورة + نص",
+    "aplusModule_splitFlip": "نص + صورة",
+    "aplusModule_highlights": "ثلاث نقاط بارزة",
+    "aplusModule_quote": "اقتباس",
+    "aplusModule_specs": "جدول التفاصيل",
+    "aplusModule_banner": "شريط عبارة",
+    "aplusModule_image": "صورة بعرض كامل"
   },
   "Media": {
     "eyebrow": "إدارة المتجر",
@@ -1272,7 +1281,7 @@
     },
     "hints": {
       "image": "Paste an image URL from the Media library (res.cloudinary.com).",
-      "html": "Basic HTML is allowed (headings, paragraphs, lists, links). Unsafe markup is removed when saving.",
+      "html": "استخدم شريط الأدوات للتنسيق: عناوين وقوائم وروابط وصور. يُزال الترميز غير الآمن عند الحفظ.",
       "slug": "Lowercase words separated by hyphens. Leave empty to generate it. Avoid changing it after publishing.",
       "allowedDomains": "Example: amazon.co.uk — subdomains such as www are allowed automatically.",
       "destinationUrl": "The exact HTTPS product page on the provider's website.",

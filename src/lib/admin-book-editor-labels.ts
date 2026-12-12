@@ -1,4 +1,5 @@
 import {getTranslations} from 'next-intl/server';
+import {aplusModuleIds} from '@/lib/aplus-templates';
 
 export async function editorLabels() {
   const t = await getTranslations('Admin');
@@ -24,6 +25,8 @@ export async function editorLabels() {
     richDescriptionHint: t('bookRichContentHint'),
     aPlusContent: t('aPlusContent'),
     aPlusContentHint: t('aPlusContentHint'),
+    aPlusModules: t('aPlusModules'),
+    aplusModuleNames: aplusModuleIds.map((id) => ({id, name: t(`aplusModule_${id}`)})),
     insertImage: t('insertImage'),
     uploadingImage: t('uploadingImage'),
     editorBold: t('editorBold'),

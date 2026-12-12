@@ -77,7 +77,12 @@ export default async function AdminPagesRoute({
         editorSubheading: admin('editorSubheading'),
         editorBulletList: admin('editorBulletList'),
         editorNumberedList: admin('editorNumberedList'),
-        editorQuote: admin('editorQuote')
+        editorQuote: admin('editorQuote'),
+        editorLinkUrl: admin('editorLinkUrl'),
+        editorInsertLink: admin('editorInsertLink'),
+        insertImage: admin('insertImage'),
+        uploadingImage: admin('uploadingImage'),
+        fileError: admin('fileError')
       }}
     />
   );

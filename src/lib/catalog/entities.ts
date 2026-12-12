@@ -523,7 +523,7 @@ export const catalogEntities: Record<EntityKey, EntityDef> = {
         default: 'pending',
         table: true
       },
-      {key: 'answer', type: 'textarea', max: 3000},
+      {key: 'answer', type: 'html', max: 20000},
       {key: 'answeredBy', type: 'text', max: 160},
       {key: 'answeredAt', type: 'datetime', readonly: true},
       {key: 'helpfulCount', type: 'number', min: 0, max: 1000000, readonly: true}

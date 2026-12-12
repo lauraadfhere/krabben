@@ -19,7 +19,7 @@
 .policy-rich-content h3,
 .policy-rich-content h4 {
   color: #242117;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
   line-height: 1.35;
 }
 
@@ -49,7 +49,7 @@ body {
   min-height: 100%;
   color: var(--ink);
   background: var(--paper);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -512,7 +512,7 @@ a {
 
 .notebook-hero-copy h1 {
   max-width: 620px;
-  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-family: var(--font-display), "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   font-size: clamp(2.25rem, 4vw, 3.5rem);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -610,7 +610,7 @@ html[dir="rtl"] .notebook-hero-cta svg {
   padding: 0.8rem;
   color: #272417;
   background: linear-gradient(145deg, #f8edc3, #d6bd50);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
   font-size: 1rem;
   font-weight: 700;
   text-align: center;
@@ -648,7 +648,7 @@ html[dir="rtl"] .notebook-hero-cta svg {
 
 .trending-section h2 {
   margin-bottom: 1.2rem;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
   font-size: clamp(1.8rem, 3.2vw, 2.6rem);
   font-weight: 750;
   letter-spacing: -0.03em;
@@ -844,7 +844,7 @@ html[dir="rtl"] .notebook-hero-cta svg {
 }
 
 .book-shelf h2 {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
   font-size: clamp(1.35rem, 2.3vw, 1.65rem);
   font-weight: 750;
   letter-spacing: -0.035em;
@@ -952,7 +952,7 @@ html[dir="rtl"] .notebook-hero-cta svg {
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.28);
   color: var(--ink);
   background: var(--yellow);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
   font-size: 1.2rem;
   font-weight: 700;
   text-align: start;
@@ -966,7 +966,7 @@ html[dir="rtl"] .notebook-hero-cta svg {
 
 .book-cover-fallback small {
   margin-top: 0.8rem;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
   font-size: 0.66rem;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -1029,7 +1029,7 @@ html[dir="rtl"] .notebook-hero-cta svg {
 
 .book-details h3 {
   margin-top: 0.55rem;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
   font-size: 1.08rem;
   line-height: 1.3;
 }
@@ -1170,7 +1170,7 @@ html[dir="rtl"] .notebook-hero-cta svg {
 
 .book-details--shelf h3 {
   margin-top: 0;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
   font-size: 0.86rem;
   line-height: 1.32;
 }
@@ -1196,7 +1196,7 @@ html[dir="rtl"] .notebook-hero-cta svg {
 
 .home-discovery-heading h2 {
   margin-top: 0.3rem;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
   font-size: clamp(1.45rem, 2.4vw, 1.8rem);
   font-weight: 750;
   letter-spacing: -0.04em;
@@ -1448,7 +1448,7 @@ html[dir="rtl"] .home-faq-list details > p {
 }
 
 .book-preview-cover-fallback strong {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
   font-size: clamp(1.45rem, 3vw, 2rem);
   line-height: 1.1;
 }
@@ -1662,7 +1662,7 @@ html[dir="rtl"] .home-faq-list details > p {
 
 .book-preview-content h1 {
   margin-top: 0.7rem;
-  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-family: var(--font-display), "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 600;
   letter-spacing: -0.03em;
@@ -1707,7 +1707,7 @@ html[dir="rtl"] .home-faq-list details > p {
 
 .book-aplus-title {
   margin-bottom: 1.2rem;
-  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-family: var(--font-display), "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   font-size: 1.4rem;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -1723,7 +1723,7 @@ html[dir="rtl"] .home-faq-list details > p {
 .book-aplus-content h2,
 .book-aplus-content h3,
 .book-aplus-content h4 {
-  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-family: var(--font-display), "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   font-weight: 600;
   letter-spacing: -0.01em;
   text-align: center;
@@ -1753,7 +1753,7 @@ html[dir="rtl"] .home-faq-list details > p {
   border: 0;
   border-block: 1px solid #dedacc;
   color: #4a4436;
-  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-family: var(--font-display), "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   font-size: 1.05rem;
   font-style: italic;
   line-height: 1.6;
@@ -2967,7 +2967,7 @@ html[dir="rtl"] .home-faq-list details > p {
 }
 
 .dashboard-section h2 {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
   font-size: 1.4rem;
 }
 
@@ -4479,7 +4479,7 @@ html[dir="rtl"] .home-faq-list details > p {
 
 .policy-content h1 {
   margin-top: 0.65rem;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
   font-size: clamp(2rem, 5vw, 3rem);
   letter-spacing: -0.045em;
 }
@@ -4501,7 +4501,7 @@ html[dir="rtl"] .home-faq-list details > p {
 
 .policy-content section h2 {
   margin-bottom: 0.55rem;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
   font-size: 1.3rem;
 }
 
@@ -5343,7 +5343,7 @@ html[dir="rtl"] .home-faq-list details > p {
 }
 
 .admin-pages-heading h1 {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
   font-size: clamp(1.8rem, 4vw, 2.5rem);
   letter-spacing: -0.025em;
 }
@@ -5781,4 +5781,452 @@ html[dir="rtl"] .home-faq-list details > p {
   .bundle-store-books ul {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* ==== Global depth pass ==== */
+
+body {
+  line-height: 1.55;
+  text-rendering: optimizeLegibility;
+  font-synthesis-weight: none;
+}
+
+/* Amazon-style "Product details" spec card */
+#book-details {
+  padding: 1.4rem 1.6rem 1.5rem;
+  border: 1px solid #e6e1d3;
+  border-radius: 0.85rem;
+  background: #faf8f1;
+  box-shadow: 0 1px 2px rgba(23, 23, 23, 0.05), 0 14px 34px -22px rgba(23, 23, 23, 0.28);
+}
+
+#book-details h2 {
+  margin-bottom: 0.9rem;
+  font-family: var(--font-display), "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+#book-details .book-preview-facts {
+  border-top-color: #e0dac9;
+}
+
+#book-details .book-preview-facts > div {
+  margin-inline: -1.6rem;
+  padding: 0.72rem 1.6rem;
+  border-bottom-color: #ebe6d8;
+}
+
+#book-details .book-preview-facts > div:nth-child(odd) {
+  background: #f4f1e7;
+}
+
+#book-details .book-preview-facts dt {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+#book-details .book-preview-facts dd {
+  font-weight: 500;
+}
+
+/* Community answers may now contain rich formatting */
+.community-answer {
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.community-answer > * + * {
+  margin-top: 0.5rem;
+}
+
+.community-answer a {
+  color: #5a4d1f;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.community-answer ul,
+.community-answer ol {
+  padding-inline-start: 1.3rem;
+}
+
+/* ==== A+ content modules ==== */
+
+.book-aplus-content .aplus-hero,
+.book-aplus-content .aplus-banner {
+  margin-block: 1.8rem;
+  text-align: center;
+}
+
+.book-aplus-content .aplus-hero h2,
+.book-aplus-content .aplus-banner h2 {
+  margin: 1.1rem 0 0.5rem;
+  font-size: 1.65rem;
+}
+
+.book-aplus-content .aplus-banner {
+  padding-block: 1.4rem;
+  border-block: 1px solid #dedacc;
+}
+
+.book-aplus-content .aplus-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.6rem;
+  align-items: center;
+  margin-block: 1.8rem;
+  text-align: start;
+}
+
+.book-aplus-content .aplus-split .aplus-split-text h3 {
+  margin-bottom: 0.45rem;
+  text-align: start;
+}
+
+.book-aplus-content .aplus-split .aplus-split-text p {
+  color: #4a4538;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.book-aplus-content .aplus-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.2rem;
+  margin-block: 1.8rem;
+}
+
+.book-aplus-content .aplus-col {
+  padding: 1.05rem 1.15rem;
+  border: 1px solid #e6e1d3;
+  border-radius: 0.7rem;
+  background: #faf8f1;
+  text-align: start;
+}
+
+.book-aplus-content .aplus-col h4 {
+  margin-bottom: 0.35rem;
+  font-size: 0.95rem;
+  text-align: start;
+}
+
+.book-aplus-content .aplus-col p {
+  color: #4a4538;
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.book-aplus-content blockquote.aplus-quote cite {
+  display: block;
+  margin-top: 0.5rem;
+  color: #8a8272;
+  font-size: 0.82rem;
+  font-style: normal;
+}
+
+.book-aplus-content .aplus-table {
+  width: 100%;
+  margin-block: 1.8rem;
+  border: 1px solid #e6e1d3;
+  border-radius: 0.6rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  font-size: 0.9rem;
+}
+
+.book-aplus-content .aplus-table th,
+.book-aplus-content .aplus-table td {
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid #ece7da;
+  text-align: start;
+}
+
+.book-aplus-content .aplus-table thead th {
+  background: #f0ede2;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.book-aplus-content .aplus-table tbody tr:last-child th,
+.book-aplus-content .aplus-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.book-aplus-content .aplus-img-hint {
+  display: grid;
+  min-height: 8rem;
+  place-items: center;
+  border: 1.5px dashed #d8d2c0;
+  border-radius: 0.6rem;
+  color: #9a9279;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .book-aplus-content .aplus-split,
+  .book-aplus-content .aplus-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #book-details {
+    padding: 1.1rem 1.1rem 1.2rem;
+  }
+
+  #book-details .book-preview-facts > div {
+    margin-inline: -1.1rem;
+    padding: 0.7rem 1.1rem;
+  }
+}
+
+/* ==== Rich editor "Insert module" menu ==== */
+
+.admin-rich-editor-modules {
+  position: relative;
+  margin-inline-start: auto;
+}
+
+.admin-rich-editor-modules > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.admin-rich-editor-modules > summary::-webkit-details-marker {
+  display: none;
+}
+
+.admin-rich-editor-modules > summary::after {
+  content: "▾";
+  font-size: 0.6rem;
+  opacity: 0.6;
+}
+
+.admin-rich-editor-modules[open] > summary::after {
+  content: "▴";
+}
+
+.admin-rich-editor-modules-menu {
+  position: absolute;
+  z-index: 30;
+  inset-inline-end: 0;
+  top: calc(100% + 0.35rem);
+  display: grid;
+  min-width: 200px;
+  padding: 0.35rem;
+  border: 1px solid #dedacc;
+  border-radius: 0.55rem;
+  background: var(--paper);
+  box-shadow: 0 4px 10px rgba(23, 23, 23, 0.08), 0 16px 36px rgba(23, 23, 23, 0.14);
+}
+
+.admin-rich-editor-modules-menu button {
+  padding: 0.5rem 0.65rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.83rem;
+  text-align: start;
+}
+
+.admin-rich-editor-modules-menu button:hover,
+.admin-rich-editor-modules-menu button:focus-visible {
+  background: #f4f1e7;
+  outline: 2px solid #8a7100;
+  outline-offset: -2px;
+}
+
+/* ==== Admin depth pass ==== */
+
+.admin-topbar {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 10px 26px -14px rgba(0, 0, 0, 0.55);
+}
+
+.book-admin-form,
+.admin-entity {
+  border-color: #e3ddcd;
+  box-shadow: 0 1px 2px rgba(23, 23, 23, 0.05), 0 16px 36px -26px rgba(23, 23, 23, 0.3);
+}
+
+.book-admin-form h3,
+.admin-entity-heading h2,
+.dashboard-section-heading h2 {
+  font-family: var(--font-display), "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.admin-field input:not([type="checkbox"]),
+.admin-field textarea,
+.admin-field select,
+.book-admin-form input:not([type="checkbox"]),
+.book-admin-form textarea,
+.book-admin-form select,
+.admin-entity input:not([type="checkbox"]),
+.admin-entity textarea,
+.admin-entity select {
+  border-color: #ddd6c3;
+  border-radius: 0.45rem;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.admin-field input:focus-visible,
+.admin-field textarea:focus-visible,
+.admin-field select:focus-visible,
+.book-admin-form input:focus-visible,
+.book-admin-form textarea:focus-visible,
+.book-admin-form select:focus-visible,
+.admin-entity input:focus-visible,
+.admin-entity textarea:focus-visible,
+.admin-entity select:focus-visible {
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 3px rgba(255, 214, 18, 0.28);
+  outline: none;
+}
+
+.admin-table-wrap {
+  border: 1px solid #e3ddcd;
+  border-radius: 0.65rem;
+  background: #fffdf6;
+  box-shadow: 0 1px 2px rgba(23, 23, 23, 0.05), 0 16px 36px -26px rgba(23, 23, 23, 0.3);
+  overflow-x: auto;
+}
+
+.admin-table-wrap .admin-table thead th {
+  background: #f4f1e7;
+}
+
+.admin-table-wrap .admin-table tbody tr {
+  transition: background-color 120ms ease;
+}
+
+.admin-table-wrap .admin-table tbody tr:hover {
+  background: #faf8f1;
+}
+
+.admin-rich-editor {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.admin-rich-editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem;
+  border: 1px solid #ddd6c3;
+  border-bottom: 0;
+  border-radius: 0.55rem 0.55rem 0 0;
+  background: #f4f1e7;
+}
+
+.admin-rich-editor-tool {
+  display: inline-flex;
+  min-width: 2rem;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: #3a362c;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.admin-rich-editor-tool svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.admin-rich-editor-tool:hover,
+.admin-rich-editor-tool:focus-visible {
+  border-color: #d8d2c0;
+  background: #fffdf6;
+}
+
+.admin-rich-editor-tool:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.admin-rich-editor-link input {
+  min-width: 130px;
+  padding: 0.32rem 0.55rem;
+  border: 1px solid #ddd6c3;
+  border-radius: 0.4rem;
+  background: var(--paper);
+  font-size: 0.8rem;
+}
+
+.admin-rich-editor-canvas {
+  min-height: 11rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #ddd6c3;
+  border-radius: 0 0 0.55rem 0.55rem;
+  background: var(--paper);
+  font-size: 0.92rem;
+  line-height: 1.65;
+  outline: none;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.admin-rich-editor-canvas:focus {
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 3px rgba(255, 214, 18, 0.28);
+}
+
+.admin-rich-editor-canvas h2,
+.admin-rich-editor-canvas h3,
+.admin-rich-editor-canvas h4 {
+  font-family: var(--font-display), "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  margin: 0.6em 0 0.3em;
+}
+
+.admin-rich-editor-canvas p,
+.admin-rich-editor-canvas ul,
+.admin-rich-editor-canvas ol,
+.admin-rich-editor-canvas blockquote {
+  margin: 0.5em 0;
+}
+
+.admin-rich-editor-canvas ul,
+.admin-rich-editor-canvas ol {
+  padding-inline-start: 1.4rem;
+}
+
+.admin-rich-editor-canvas blockquote {
+  padding-inline-start: 0.9rem;
+  border-inline-start: 3px solid var(--yellow);
+  color: #4a4436;
+  font-style: italic;
+}
+
+.admin-rich-editor-canvas img {
+  max-width: 100%;
+  border-radius: 0.5rem;
+}
+
+.admin-rich-editor-canvas table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.admin-rich-editor-canvas th,
+.admin-rich-editor-canvas td {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #e3ddcd;
+  text-align: start;
 }

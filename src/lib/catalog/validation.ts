@@ -1,4 +1,5 @@
 import type {FieldDef} from '@/lib/catalog/entities';
+import {sanitizeRichContent} from '@/lib/rich-content';
 
 export function slugify(value: string, maxLength = 160): string {
   return value
@@ -140,7 +141,9 @@ export function validateFields(
       case 'textarea':
       case 'html': {
         if (typeof raw !== 'string') { errors[field.key] = 'invalid'; break; }
-        const value = field.type === 'html' ? raw.trim() : raw.trim().replace(/\u0000/g, '');
+        const value = field.type === 'html'
+          ? (sanitizeRichContent(raw, {maxLength: field.max ?? 100000}) ?? '')
+          : raw.trim().replace(/\u0000/g, '');
         if (field.max && value.length > field.max) { errors[field.key] = 'tooLong'; break; }
         data[field.key] = value;
         break;

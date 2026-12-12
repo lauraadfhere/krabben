@@ -619,7 +619,16 @@
     "exportError": "Export failed. Please try again.",
     "more": "More",
     "aPlusContent": "A+ content (Amazon-style enhanced section)",
-    "aPlusContentHint": "Optional enhanced brand content shown in a “From the publisher” band — headings, images, feature lists."
+    "aPlusContentHint": "Optional enhanced brand content shown in a “From the publisher” band — headings, images, feature lists.",
+    "aPlusModules": "Insert module",
+    "aplusModule_hero": "Banner image + headline",
+    "aplusModule_split": "Image + text split",
+    "aplusModule_splitFlip": "Text + image split",
+    "aplusModule_highlights": "Three highlights",
+    "aplusModule_quote": "Pull quote",
+    "aplusModule_specs": "Details table",
+    "aplusModule_banner": "Statement band",
+    "aplusModule_image": "Full-width image"
   },
   "Media": {
     "eyebrow": "Store administration",
@@ -1272,7 +1281,7 @@
     },
     "hints": {
       "image": "Paste an image URL from the Media library (res.cloudinary.com).",
-      "html": "Basic HTML is allowed (headings, paragraphs, lists, links). Unsafe markup is removed when saving.",
+      "html": "Use the toolbar to format — headings, lists, links, and images. Unsafe markup is removed when saving.",
       "slug": "Lowercase words separated by hyphens. Leave empty to generate it. Avoid changing it after publishing.",
       "allowedDomains": "Example: amazon.co.uk — subdomains such as www are allowed automatically.",
       "destinationUrl": "The exact HTTPS product page on the provider's website.",
