@@ -39,10 +39,10 @@ function EditorIcon({name}: {name: EditorIconName}) {
   );
 }
 
-async function uploadEditorImage(file: File, fallback: string): Promise<string> {
+async function uploadEditorImage(file: File, fallback: string, endpoint: string): Promise<string> {
   const formData = new FormData();
   formData.set('file', file);
-  const response = await fetch('/api/admin/media', {method: 'POST', body: formData});
+  const response = await fetch(endpoint, {method: 'POST', body: formData});
   const result = await response.json() as {asset?: {url?: string}; error?: string};
   if (!response.ok || !result.asset?.url) throw new Error(result.error ?? fallback);
   return result.asset.url;
@@ -58,6 +58,7 @@ export function RichTextEditor({
   editorRef,
   disabled,
   modules,
+  uploadEndpoint = '/api/admin/media',
   onChange,
   onError
 }: {
@@ -70,6 +71,7 @@ export function RichTextEditor({
   editorRef: RefObject<HTMLDivElement | null>;
   disabled?: boolean;
   modules?: {label: string; items: {id: string; name: string; html: string}[]};
+  uploadEndpoint?: string;
   onChange?: (html: string) => void;
   onError?: (message: string) => void;
 }) {
@@ -128,7 +130,7 @@ export function RichTextEditor({
     onError?.('');
     setUploadingImage(true);
     try {
-      const url = await uploadEditorImage(file, labels.fileError);
+      const url = await uploadEditorImage(file, labels.fileError, uploadEndpoint);
       const editor = editorRef.current;
       if (!editor) return;
       editor.focus();

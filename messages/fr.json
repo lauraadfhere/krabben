@@ -631,7 +631,10 @@
     "aplusModule_quote": "Citation",
     "aplusModule_specs": "Tableau des caractéristiques",
     "aplusModule_banner": "Bandeau d’accroche",
-    "aplusModule_image": "Image pleine largeur"
+    "aplusModule_image": "Image pleine largeur",
+    "aplusModule_steps": "Étapes numérotées",
+    "aplusModule_callout": "Encadré de note",
+    "aplusModule_cta": "Bouton d'action"
   },
   "Media": {
     "eyebrow": "Administration de la boutique",
@@ -730,7 +733,19 @@
     "good": "Bonne",
     "great": "Excellente",
     "thanksForFeedback": "Merci pour votre retour !",
-    "close": "Fermer"
+    "close": "Fermer",
+    "editorBold": "Gras",
+    "editorItalic": "Italique",
+    "editorHeading": "Titre",
+    "editorSubheading": "Sous-titre",
+    "editorBulletList": "Liste à puces",
+    "editorNumberedList": "Liste numérotée",
+    "editorQuote": "Citation",
+    "editorLinkUrl": "URL du lien",
+    "editorInsertLink": "Ajouter le lien",
+    "insertImage": "Insérer une image",
+    "uploadingImage": "Envoi de l’image…",
+    "fileError": "Le fichier n'a pas pu être envoyé."
   },
   "Discovery": {
     "home": "Accueil",

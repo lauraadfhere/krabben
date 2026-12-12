@@ -5,7 +5,7 @@ import {entityCollectionId, listAllOrEmpty} from '@/lib/catalog/admin';
 import {apiError, clientKey, handleBackendError, rateLimit, readJson} from '@/lib/catalog/server';
 import {isDocumentId} from '@/lib/catalog/validation';
 import {sendStaffNotification} from '@/lib/email/oqumail';
-import {looksLikeRichHtml, sanitizeRichContent} from '@/lib/rich-content';
+import {looksLikeRichHtml, richContentToPlainText, richFieldToHtml, sanitizeRichContent} from '@/lib/rich-content';
 import type {BookDocument} from '@/lib/store/types';
 
 type Params = {params: Promise<{bookId: string}>};
@@ -42,7 +42,7 @@ export async function GET(_request: Request, {params}: Params) {
       questions: questions.map((question) => ({
         $id: question.$id,
         $createdAt: question.$createdAt,
-        question: question.question,
+        question: richFieldToHtml(question.question, 8000),
         askerName: question.askerName || '',
         answer: answerToHtml(question.answer),
         answeredBy: question.answeredBy ?? '',
@@ -66,10 +66,16 @@ export async function POST(request: Request, {params}: Params) {
   if (input instanceof Response) return input;
   if (typeof input.website === 'string' && input.website) return Response.json({status: 'pending'}, {status: 201});
 
-  const question = typeof input.question === 'string' ? input.question.trim().replace(/\s+/g, ' ') : '';
+  const rawQuestion = typeof input.question === 'string' ? input.question : '';
+  const question = looksLikeRichHtml(rawQuestion)
+    ? (sanitizeRichContent(rawQuestion, {maxLength: 8000}) ?? '')
+    : (rawQuestion as string).trim().replace(/\s+/g, ' ').slice(0, 8000);
   const name = typeof input.name === 'string' ? input.name.trim().slice(0, 80) : '';
-  if (question.length < 10 || question.length > 500) {
-    return apiError(400, 'validation_failed', 'Questions must be between 10 and 500 characters.');
+  const plainQuestion = looksLikeRichHtml(question)
+    ? richContentToPlainText(question).replace(/\s+/g, ' ').trim()
+    : question;
+  if (plainQuestion.length < 10 || plainQuestion.length > 2000) {
+    return apiError(400, 'validation_failed', 'Questions must be between 10 and 2000 characters.');
   }
 
   try {

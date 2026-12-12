@@ -631,7 +631,10 @@
     "aplusModule_quote": "اقتباس",
     "aplusModule_specs": "جدول التفاصيل",
     "aplusModule_banner": "شريط عبارة",
-    "aplusModule_image": "صورة بعرض كامل"
+    "aplusModule_image": "صورة بعرض كامل",
+    "aplusModule_steps": "خطوات مرقّمة",
+    "aplusModule_callout": "ملاحظة مميّزة",
+    "aplusModule_cta": "زر دعوة لإجراء"
   },
   "Media": {
     "eyebrow": "إدارة المتجر",
@@ -730,7 +733,19 @@
     "good": "جيدة",
     "great": "ممتازة",
     "thanksForFeedback": "شكرًا على ملاحظاتك!",
-    "close": "إغلاق"
+    "close": "إغلاق",
+    "editorBold": "عريض",
+    "editorItalic": "مائل",
+    "editorHeading": "عنوان",
+    "editorSubheading": "عنوان فرعي",
+    "editorBulletList": "قائمة نقطية",
+    "editorNumberedList": "قائمة مرقمة",
+    "editorQuote": "اقتباس",
+    "editorLinkUrl": "عنوان الرابط",
+    "editorInsertLink": "إضافة رابط",
+    "insertImage": "إدراج صورة",
+    "uploadingImage": "جارٍ تحميل الصورة…",
+    "fileError": "تعذر تحميل الملف."
   },
   "Discovery": {
     "home": "الرئيسية",

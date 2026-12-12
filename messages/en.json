@@ -631,7 +631,10 @@
     "aplusModule_quote": "Pull quote",
     "aplusModule_specs": "Details table",
     "aplusModule_banner": "Statement band",
-    "aplusModule_image": "Full-width image"
+    "aplusModule_image": "Full-width image",
+    "aplusModule_steps": "Numbered steps",
+    "aplusModule_callout": "Callout note",
+    "aplusModule_cta": "Call to action"
   },
   "Media": {
     "eyebrow": "Store administration",
@@ -730,7 +733,19 @@
     "good": "Good",
     "great": "Great",
     "thanksForFeedback": "Thanks for your feedback!",
-    "close": "Close"
+    "close": "Close",
+    "editorBold": "Bold",
+    "editorItalic": "Italic",
+    "editorHeading": "Heading",
+    "editorSubheading": "Subheading",
+    "editorBulletList": "Bulleted list",
+    "editorNumberedList": "Numbered list",
+    "editorQuote": "Quote",
+    "editorLinkUrl": "Link URL",
+    "editorInsertLink": "Add link",
+    "insertImage": "Insert image",
+    "uploadingImage": "Uploading image…",
+    "fileError": "The file could not be uploaded."
   },
   "Discovery": {
     "home": "Home",

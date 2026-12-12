@@ -4,6 +4,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {FormEvent, useRef, useState} from 'react';
+import {RichTextEditor, type RichEditorLabels} from '@/components/admin-rich-text-editor';
+import {aplusModuleHtml, type AplusModuleId} from '@/lib/aplus-templates';
 import type {BookDocument, BookGroupDocument} from '@/lib/store/types';
 
 type Props = {
@@ -20,8 +22,6 @@ type Props = {
     coverHint: string;
     video: string;
     videoHint: string;
-    uploadImage: string;
-    uploadingImage: string;
     uploadVideo: string;
     uploadingVideo: string;
     content: string;
@@ -37,18 +37,10 @@ type Props = {
     selectBooks: string;
     imageError: string;
     videoError: string;
-    fileError: string;
-    bold: string;
-    italic: string;
-    heading: string;
-    subheading: string;
-    bulletList: string;
-    numberedList: string;
-    quote: string;
-    link: string;
-    linkUrl: string;
-    insertLink: string;
     removeImage: string;
+    aPlusModules: string;
+    aplusModuleNames: {id: string; name: string}[];
+    editor: RichEditorLabels;
   };
 };
 
@@ -64,71 +56,14 @@ async function uploadImage(file: File, fallback: string) {
 export function AdminBundleEditor({locale, group, books, labels}: Props) {
   const router = useRouter();
   const editorRef = useRef<HTMLDivElement>(null);
-  const imageInputRef = useRef<HTMLInputElement>(null);
-  const savedRangeRef = useRef<Range | null>(null);
   const [coverUrl, setCoverUrl] = useState(group?.coverUrl ?? '');
   const [videoUrl, setVideoUrl] = useState(group?.videoUrl ?? '');
-  const [linkUrl, setLinkUrl] = useState('');
   const [isSaving, setIsSaving] = useState(false);
-  const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const isEditing = Boolean(group);
-
-  function rememberSelection() {
-    const selection = window.getSelection();
-    if (selection?.rangeCount && editorRef.current?.contains(selection.anchorNode)) {
-      savedRangeRef.current = selection.getRangeAt(0).cloneRange();
-    }
-  }
-
-  function runEditorCommand(command: string, value?: string) {
-    editorRef.current?.focus();
-    const selection = window.getSelection();
-    if (savedRangeRef.current && selection) {
-      selection.removeAllRanges();
-      selection.addRange(savedRangeRef.current);
-    }
-    document.execCommand(command, false, value);
-    rememberSelection();
-  }
-
-  async function insertImage(file: File) {
-    setError('');
-    setUploadingImage(true);
-    try {
-      const url = await uploadImage(file, labels.imageError);
-      const editor = editorRef.current;
-      if (!editor) return;
-      editor.focus();
-      const selection = window.getSelection();
-      if (savedRangeRef.current && selection) {
-        selection.removeAllRanges();
-        selection.addRange(savedRangeRef.current);
-      }
-      const image = document.createElement('img');
-      image.src = url;
-      image.alt = '';
-      const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
-      if (range && editor.contains(range.commonAncestorContainer)) {
-        range.deleteContents();
-        range.insertNode(image);
-        range.setStartAfter(image);
-        range.collapse(true);
-        selection?.removeAllRanges();
-        selection?.addRange(range);
-      } else {
-        editor.append(image);
-      }
-      rememberSelection();
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : labels.imageError);
-    } finally {
-      setUploadingImage(false);
-    }
-  }
 
   async function uploadVideo(file: File) {
     setError('');
@@ -300,77 +235,27 @@ export function AdminBundleEditor({locale, group, books, labels}: Props) {
             ))}
           </fieldset>
           <div className="wide-field admin-rich-editor">
-            <label className="admin-rich-editor-label" htmlFor="bundle-rich-content">{labels.content}</label>
-            <small className="form-hint">{labels.contentHint}</small>
-            <div className="admin-rich-editor-toolbar" role="group" aria-label={labels.content}>
-              <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => runEditorCommand('bold')}><strong>{labels.bold}</strong></button>
-              <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => runEditorCommand('italic')}><em>{labels.italic}</em></button>
-              <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => runEditorCommand('formatBlock', '<h2>')}>{labels.heading}</button>
-              <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => runEditorCommand('formatBlock', '<h3>')}>{labels.subheading}</button>
-              <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => runEditorCommand('insertUnorderedList')}>{labels.bulletList}</button>
-              <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => runEditorCommand('insertOrderedList')}>{labels.numberedList}</button>
-              <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => runEditorCommand('formatBlock', '<blockquote>')}>{labels.quote}</button>
-              <label className="admin-rich-editor-link">
-                <span className="visually-hidden">{labels.linkUrl}</span>
-                <input
-                  type="url"
-                  value={linkUrl}
-                  onChange={(event) => setLinkUrl(event.target.value)}
-                  placeholder={labels.linkUrl}
-                />
-              </label>
-              <button
-                type="button"
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => {
-                  if (!linkUrl.trim()) return;
-                  runEditorCommand('createLink', linkUrl);
-                  setLinkUrl('');
-                }}
-              >
-                {labels.insertLink}
-              </button>
-              <button
-                type="button"
-                disabled={uploadingImage}
-                onMouseDown={(event) => {
-                  rememberSelection();
-                  event.preventDefault();
-                }}
-                onClick={() => imageInputRef.current?.click()}
-              >
-                {uploadingImage ? labels.uploadingImage : labels.uploadImage}
-              </button>
-              <input
-                ref={imageInputRef}
-                className="visually-hidden"
-                type="file"
-                accept="image/png,image/jpeg,image/webp,image/gif"
-                onChange={(event) => {
-                  const file = event.currentTarget.files?.[0];
-                  if (file) void insertImage(file);
-                  event.currentTarget.value = '';
-                }}
-              />
-            </div>
-            <div
+            <RichTextEditor
               id="bundle-rich-content"
-              ref={editorRef}
-              className="admin-rich-editor-canvas"
-              contentEditable
-              suppressContentEditableWarning
-              role="textbox"
-              aria-multiline="true"
-              aria-placeholder={labels.contentHint}
+              label={labels.content}
+              hint={labels.contentHint}
               dir={locale === 'ar' ? 'rtl' : 'ltr'}
-              dangerouslySetInnerHTML={{__html: group?.contentHtml ?? ''}}
-              onInput={rememberSelection}
-              onKeyUp={rememberSelection}
-              onMouseUp={rememberSelection}
+              initialHtml={group?.contentHtml ?? ''}
+              labels={labels.editor}
+              editorRef={editorRef}
+              onError={setError}
+              modules={{
+                label: labels.aPlusModules,
+                items: labels.aplusModuleNames.map(({id, name}) => ({
+                  id,
+                  name,
+                  html: aplusModuleHtml(id as AplusModuleId)
+                }))
+              }}
             />
           </div>
         </div>
-        <button className="portal-primary-button form-submit" type="submit" disabled={isSaving || uploadingImage || uploadingCover || uploadingVideo}>
+        <button className="portal-primary-button form-submit" type="submit" disabled={isSaving || uploadingCover || uploadingVideo}>
           {isSaving ? labels.saving : labels.save}
         </button>
       </form>

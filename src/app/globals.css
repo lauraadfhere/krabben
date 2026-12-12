@@ -3058,15 +3058,19 @@ html[dir="rtl"] .home-faq-list details > p {
 }
 
 .dashboard-count {
-  display: grid;
+  display: inline-grid;
   min-width: 1.8rem;
   height: 1.8rem;
+  padding-inline: 0.45rem;
+  margin-inline-start: 0.4rem;
   place-items: center;
-  border-radius: 50%;
+  border-radius: 999px;
   color: var(--ink);
   background: var(--yellow);
   font-size: 0.78rem;
   font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
 }
 
 .admin-grid {
@@ -5856,24 +5860,24 @@ body {
 
 /* ==== A+ content modules ==== */
 
-.book-aplus-content .aplus-hero,
-.book-aplus-content .aplus-banner {
+.aplus-hero,
+.aplus-banner {
   margin-block: 1.8rem;
   text-align: center;
 }
 
-.book-aplus-content .aplus-hero h2,
-.book-aplus-content .aplus-banner h2 {
+.aplus-hero h2,
+.aplus-banner h2 {
   margin: 1.1rem 0 0.5rem;
   font-size: 1.65rem;
 }
 
-.book-aplus-content .aplus-banner {
+.aplus-banner {
   padding-block: 1.4rem;
   border-block: 1px solid #dedacc;
 }
 
-.book-aplus-content .aplus-split {
+.aplus-split {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.6rem;
@@ -5882,25 +5886,25 @@ body {
   text-align: start;
 }
 
-.book-aplus-content .aplus-split .aplus-split-text h3 {
+.aplus-split .aplus-split-text h3 {
   margin-bottom: 0.45rem;
   text-align: start;
 }
 
-.book-aplus-content .aplus-split .aplus-split-text p {
+.aplus-split .aplus-split-text p {
   color: #4a4538;
   font-size: 0.95rem;
   line-height: 1.7;
 }
 
-.book-aplus-content .aplus-cols {
+.aplus-cols {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.2rem;
   margin-block: 1.8rem;
 }
 
-.book-aplus-content .aplus-col {
+.aplus-col {
   padding: 1.05rem 1.15rem;
   border: 1px solid #e6e1d3;
   border-radius: 0.7rem;
@@ -5908,19 +5912,19 @@ body {
   text-align: start;
 }
 
-.book-aplus-content .aplus-col h4 {
+.aplus-col h4 {
   margin-bottom: 0.35rem;
   font-size: 0.95rem;
   text-align: start;
 }
 
-.book-aplus-content .aplus-col p {
+.aplus-col p {
   color: #4a4538;
   font-size: 0.86rem;
   line-height: 1.6;
 }
 
-.book-aplus-content blockquote.aplus-quote cite {
+blockquote.aplus-quote cite {
   display: block;
   margin-top: 0.5rem;
   color: #8a8272;
@@ -5928,7 +5932,7 @@ body {
   font-style: normal;
 }
 
-.book-aplus-content .aplus-table {
+.aplus-table {
   width: 100%;
   margin-block: 1.8rem;
   border: 1px solid #e6e1d3;
@@ -5939,26 +5943,26 @@ body {
   font-size: 0.9rem;
 }
 
-.book-aplus-content .aplus-table th,
-.book-aplus-content .aplus-table td {
+.aplus-table th,
+.aplus-table td {
   padding: 0.65rem 1rem;
   border-bottom: 1px solid #ece7da;
   text-align: start;
 }
 
-.book-aplus-content .aplus-table thead th {
+.aplus-table thead th {
   background: #f0ede2;
   font-size: 0.78rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.book-aplus-content .aplus-table tbody tr:last-child th,
-.book-aplus-content .aplus-table tbody tr:last-child td {
+.aplus-table tbody tr:last-child th,
+.aplus-table tbody tr:last-child td {
   border-bottom: 0;
 }
 
-.book-aplus-content .aplus-img-hint {
+.aplus-img-hint {
   display: grid;
   min-height: 8rem;
   place-items: center;
@@ -5969,8 +5973,8 @@ body {
 }
 
 @media (max-width: 640px) {
-  .book-aplus-content .aplus-split,
-  .book-aplus-content .aplus-cols {
+  .aplus-split,
+  .aplus-cols {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -6292,4 +6296,130 @@ body {
 
 html[dir="rtl"] .home-discovery-link::after {
   content: "←";
+}
+
+/* Rich question/answer display in the community section */
+.community-question {
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.community-question > * + * {
+  margin-top: 0.45rem;
+}
+
+.community-question a,
+.community-answer a {
+  color: #5a4d1f;
+}
+
+.community-question img,
+.community-answer img {
+  max-width: 100%;
+  max-height: 20rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 6px 18px rgba(23, 23, 23, 0.14);
+}
+
+.community-question blockquote,
+.community-answer blockquote {
+  padding-inline-start: 0.8rem;
+  border-inline-start: 3px solid var(--yellow);
+  color: #4a4436;
+  font-style: italic;
+}
+
+.community-field-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+}
+
+.community-rich-field .admin-rich-editor-canvas {
+  min-height: 7rem;
+}
+
+/* A+ modules: steps, callout, cta */
+.aplus-steps {
+  margin-block: 1.8rem;
+}
+
+.aplus-steps ol {
+  list-style: none;
+  counter-reset: aplus-step;
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 0.9rem;
+  padding: 0;
+}
+
+.aplus-steps li {
+  counter-increment: aplus-step;
+  position: relative;
+  padding-inline-start: 2.7rem;
+}
+
+.aplus-steps li::before {
+  content: counter(aplus-step);
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.05rem;
+  display: grid;
+  width: 1.9rem;
+  height: 1.9rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+}
+
+.aplus-steps li p {
+  margin: 0.2rem 0 0;
+  color: #4a4538;
+  font-size: 0.92rem;
+}
+
+.aplus-callout {
+  margin-block: 1.8rem;
+  padding: 1rem 1.2rem;
+  border-inline-start: 4px solid var(--yellow);
+  border-radius: 0.15rem 0.6rem 0.6rem 0.15rem;
+  background: #faf6e8;
+  text-align: start;
+}
+
+.aplus-callout h4 {
+  margin-bottom: 0.35rem;
+}
+
+.aplus-callout p {
+  margin: 0;
+  color: #4a4538;
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.aplus-cta {
+  margin-block: 1.8rem;
+  text-align: center;
+}
+
+.aplus-cta a {
+  display: inline-block;
+  padding: 0.72rem 1.7rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.29);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.aplus-cta a:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.24);
 }

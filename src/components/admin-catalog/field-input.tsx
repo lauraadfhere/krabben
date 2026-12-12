@@ -3,6 +3,7 @@
 import {useRef, useState} from 'react';
 import {useLocale, useTranslations} from 'next-intl';
 import type {FieldDef} from '@/lib/catalog/entities';
+import {aplusModuleHtml, aplusModuleIds} from '@/lib/aplus-templates';
 import {RichTextEditor} from '@/components/admin-rich-text-editor';
 
 export type RefOption = {id: string; label: string};
@@ -116,6 +117,10 @@ export function FieldInput({
             disabled={disabled || field.readonly}
             onChange={(html) => onChange(html)}
             onError={setUploadError}
+            modules={{
+              label: editorT('aPlusModules'),
+              items: aplusModuleIds.map((id) => ({id, name: editorT(`aplusModule_${id}`), html: aplusModuleHtml(id)}))
+            }}
             labels={{
               editorBold: editorT('editorBold'),
               editorItalic: editorT('editorItalic'),

@@ -1,8 +1,9 @@
 'use client';
 
 import {useTranslations} from 'next-intl';
-import {FormEvent, useEffect, useMemo, useState} from 'react';
+import {FormEvent, useEffect, useMemo, useRef, useState} from 'react';
 import {sendCatalogEvent} from '@/components/catalog-events';
+import {RichTextEditor} from '@/components/admin-rich-text-editor';
 
 type Review = {$id: string; $createdAt: string; customerName: string; rating: number; title: string; body: string};
 type Question = {
@@ -51,6 +52,8 @@ export function ProductCommunity({bookId, locale, isDemo = false}: {bookId: stri
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [rating, setRating] = useState(0);
+  const questionEditorRef = useRef<HTMLDivElement>(null);
+  const [questionHtml, setQuestionHtml] = useState('');
 
   useEffect(() => {
     if (isDemo) return;
@@ -100,7 +103,7 @@ export function ProductCommunity({bookId, locale, isDemo = false}: {bookId: stri
         {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify(kind === 'review' ? {...data, rating} : data)
+          body: JSON.stringify(kind === 'review' ? {...data, rating} : {...data, question: questionHtml})
         }
       );
       if (response.status === 409) throw new Error(t('reviewDuplicate'));
@@ -111,6 +114,7 @@ export function ProductCommunity({bookId, locale, isDemo = false}: {bookId: stri
       setNotice(kind === 'review' ? t('reviewPending') : t('questionPending'));
       setForm('none');
       setRating(0);
+      setQuestionHtml('');
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : t('submitError'));
     } finally {
@@ -233,7 +237,36 @@ export function ProductCommunity({bookId, locale, isDemo = false}: {bookId: stri
           {form === 'question' && (
             <form className="community-form" onSubmit={(event) => submit(event, 'question')}>
               <h3>{t('askQuestion')}</h3>
-              <label><span>{t('yourQuestion')}</span><textarea name="question" required minLength={10} maxLength={500} rows={3} /></label>
+              <div className="community-rich-field">
+                <span className="community-field-label" id="community-question-label">{t('yourQuestion')}</span>
+                <div className="admin-rich-editor">
+                  <RichTextEditor
+                    id="community-question"
+                    label=""
+                    hint=""
+                    dir={locale === 'ar' ? 'rtl' : 'ltr'}
+                    initialHtml=""
+                    editorRef={questionEditorRef}
+                    uploadEndpoint={`/api/books/${encodeURIComponent(bookId)}/questions/media`}
+                    onChange={setQuestionHtml}
+                    onError={setError}
+                    labels={{
+                      editorBold: t('editorBold'),
+                      editorItalic: t('editorItalic'),
+                      editorHeading: t('editorHeading'),
+                      editorSubheading: t('editorSubheading'),
+                      editorBulletList: t('editorBulletList'),
+                      editorNumberedList: t('editorNumberedList'),
+                      editorQuote: t('editorQuote'),
+                      editorLinkUrl: t('editorLinkUrl'),
+                      editorInsertLink: t('editorInsertLink'),
+                      insertImage: t('insertImage'),
+                      uploadingImage: t('uploadingImage'),
+                      fileError: t('fileError')
+                    }}
+                  />
+                </div>
+              </div>
               <label><span>{t('publicName')}</span><input name="name" maxLength={80} autoComplete="nickname" /></label>
               <input className="visually-hidden" tabIndex={-1} autoComplete="off" name="website" aria-hidden="true" />
               <p className="form-hint">{t('questionModeration')}</p>
@@ -284,7 +317,7 @@ export function ProductCommunity({bookId, locale, isDemo = false}: {bookId: stri
                   <dl className="community-qa-list">
                     {visibleQuestions.map((question) => (
                       <div key={question.$id}>
-                        <dt><span>{t('questionLabel')}</span>{question.question}</dt>
+                        <dt><span>{t('questionLabel')}</span><div className="community-question" dangerouslySetInnerHTML={{__html: question.question}} /></dt>
                         <dd>
                           <span>{t('answerLabel')}</span>
                           <div>

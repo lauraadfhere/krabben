@@ -1,4 +1,5 @@
 import {getTranslations} from 'next-intl/server';
+import {aplusModuleIds} from '@/lib/aplus-templates';
 
 export async function adminBundleEditorLabels() {
   const t = await getTranslations('Admin');
@@ -12,8 +13,6 @@ export async function adminBundleEditorLabels() {
     coverHint: t('bundleCoverHint'),
     video: t('bundleVideo'),
     videoHint: t('bundleVideoHint'),
-    uploadImage: t('insertImage'),
-    uploadingImage: t('uploadingImage'),
     uploadVideo: t('uploadVideo'),
     uploadingVideo: t('uploadingVideo'),
     content: t('bundleContent'),
@@ -29,17 +28,22 @@ export async function adminBundleEditorLabels() {
     selectBooks: t('bundleSelectBooks'),
     imageError: t('bundleImageError'),
     videoError: t('bundleVideoError'),
-    fileError: t('fileError'),
-    bold: t('editorBold'),
-    italic: t('editorItalic'),
-    heading: t('editorHeading'),
-    subheading: t('editorSubheading'),
-    bulletList: t('editorBulletList'),
-    numberedList: t('editorNumberedList'),
-    quote: t('editorQuote'),
-    link: t('editorLink'),
-    linkUrl: t('editorLinkUrl'),
-    insertLink: t('editorInsertLink'),
-    removeImage: t('removeImage')
+    removeImage: t('removeImage'),
+    aPlusModules: t('aPlusModules'),
+    aplusModuleNames: aplusModuleIds.map((id) => ({id, name: t(`aplusModule_${id}`)})),
+    editor: {
+      editorBold: t('editorBold'),
+      editorItalic: t('editorItalic'),
+      editorHeading: t('editorHeading'),
+      editorSubheading: t('editorSubheading'),
+      editorBulletList: t('editorBulletList'),
+      editorNumberedList: t('editorNumberedList'),
+      editorQuote: t('editorQuote'),
+      editorLinkUrl: t('editorLinkUrl'),
+      editorInsertLink: t('editorInsertLink'),
+      insertImage: t('insertImage'),
+      uploadingImage: t('uploadingImage'),
+      fileError: t('fileError')
+    }
   };
 }

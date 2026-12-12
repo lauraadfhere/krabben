@@ -512,7 +512,7 @@ export const catalogEntities: Record<EntityKey, EntityDef> = {
     deletable: true,
     fields: [
       {key: 'bookId', type: 'ref', ref: 'books', required: true, readonly: true, table: true},
-      {key: 'question', type: 'textarea', required: true, max: 500, readonly: true, table: true},
+      {key: 'question', type: 'html', required: true, max: 8000, readonly: true, table: true},
       {key: 'askerName', type: 'text', max: 80, readonly: true, table: true},
       {key: 'customerId', type: 'text', max: 36, readonly: true, secret: true},
       {
