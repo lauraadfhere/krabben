@@ -92,8 +92,9 @@
     "publishersLink": "Éditeurs",
     "authorsLink": "Auteurs",
     "aboutLink": "À propos de Krabben Books",
-    "spotlightEyebrow": "Sélection de l’éditeur",
-    "readMore": "Lire la suite"
+    "discoveryGuidesTitle": "Guides et notes de lecture",
+    "discoveryGuidesCopy": "Conseils d’experts, guides cadeaux et plongées dans les histoires de nos rayons.",
+    "discoveryGuidesLink": "Parcourir les guides"
   },
   "Books": {
     "title": "Explorez notre collection",

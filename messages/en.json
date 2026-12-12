@@ -92,8 +92,9 @@
     "publishersLink": "Publishers",
     "authorsLink": "Authors",
     "aboutLink": "About Krabben Books",
-    "spotlightEyebrow": "Featured pick",
-    "readMore": "Read more"
+    "discoveryGuidesTitle": "Guides & reading notes",
+    "discoveryGuidesCopy": "Expert takes, gift guides, and deep dives into the stories behind our shelves.",
+    "discoveryGuidesLink": "Browse the guides"
   },
   "Books": {
     "title": "Explore the collection",

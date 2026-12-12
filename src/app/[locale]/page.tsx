@@ -10,7 +10,6 @@ import {routing} from '@/i18n/routing';
 import {appwriteConfig} from '@/lib/appwrite/server';
 import {createPageMetadata} from '@/lib/seo';
 import {getStoreLogoUrl} from '@/lib/site-branding';
-import {getCatalogSnapshot} from '@/lib/catalog/repository';
 
 type HomePageProps = {
   params: Promise<{locale: string}>;
@@ -46,13 +45,11 @@ export async function generateMetadata({
 export default async function HomePage({params}: HomePageProps) {
   const {locale} = await params;
   setRequestLocale(locale);
-  const [t, booksT, logoUrl, snapshot] = await Promise.all([
+  const [t, booksT, logoUrl] = await Promise.all([
     getTranslations('HomePage'),
     getTranslations('Books'),
-    getStoreLogoUrl(),
-    getCatalogSnapshot()
+    getStoreLogoUrl()
   ]);
-  const spotlight = snapshot.products.find((product) => product.featured) ?? snapshot.products[0] ?? null;
 
   return (
     <>
@@ -142,30 +139,6 @@ export default async function HomePage({params}: HomePageProps) {
         </div>
       </section>
 
-      {spotlight && (
-        <section className="editorial-spotlight page-width" aria-labelledby="spotlight-title">
-          <a className="editorial-spotlight-media" href={`/${locale}/books/${spotlight.id}`}>
-            {spotlight.coverUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element -- remote Cloudinary cover
-              <img src={spotlight.coverUrl} alt={spotlight.coverAlt || spotlight.title} width={880} height={620} />
-            ) : (
-              <div className="book-cover-fallback"><span>{spotlight.title}</span></div>
-            )}
-          </a>
-          <div className="editorial-spotlight-text">
-            <p className="editorial-spotlight-eyebrow">{t('spotlightEyebrow')}</p>
-            <h2 id="spotlight-title">{spotlight.title}</h2>
-            {spotlight.authorName && <p className="editorial-spotlight-author">{spotlight.authorName}</p>}
-            {spotlight.description && (
-              <p className="editorial-spotlight-copy">
-                {spotlight.description.length > 260 ? `${spotlight.description.slice(0, 260).trimEnd()}…` : spotlight.description}
-              </p>
-            )}
-            <a className="editorial-spotlight-cta" href={`/${locale}/books/${spotlight.id}`}>{t('readMore')}</a>
-          </div>
-        </section>
-      )}
-
       <main className="page-width">
         <section className="trending-section" id="categories" aria-labelledby="category-title">
           <h2 id="category-title">{t('trendingTitle')}</h2>
@@ -253,6 +226,19 @@ export default async function HomePage({params}: HomePageProps) {
             <p>{t('discoveryNotebooksCopy')}</p>
             <a className="home-discovery-link" href={`/${locale}/notebooks`}>
               {t('discoveryNotebooksLink')}
+            </a>
+          </article>
+          <article className="home-discovery-card">
+            <div className="home-discovery-card-title">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M4.5 6.5v11h6.5a4 4 0 0 1 2 .55 4 4 0 0 1 2-.55h4.5v-11H15a4 4 0 0 0-2 .55 4 4 0 0 0-2-.55Z" />
+                <path d="M13 7.05v11" />
+              </svg>
+              <h3>{t('discoveryGuidesTitle')}</h3>
+            </div>
+            <p>{t('discoveryGuidesCopy')}</p>
+            <a className="home-discovery-link" href={`/${locale}/guides`}>
+              {t('discoveryGuidesLink')}
             </a>
           </article>
           <article className="home-discovery-card">

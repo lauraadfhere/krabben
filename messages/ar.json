@@ -92,8 +92,9 @@
     "publishersLink": "الناشرون",
     "authorsLink": "المؤلفون",
     "aboutLink": "عن كتب كرابن",
-    "spotlightEyebrow": "اختيار المحرر",
-    "readMore": "اقرأ المزيد"
+    "discoveryGuidesTitle": "أدلة وملاحظات قرائية",
+    "discoveryGuidesCopy": "آراء خبراء وأدلة هدايا وغوص عميق في قصص رفوفنا.",
+    "discoveryGuidesLink": "تصفح الأدلة"
   },
   "Books": {
     "title": "تصفح المجموعة",
