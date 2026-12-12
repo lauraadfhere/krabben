@@ -2,6 +2,7 @@ import {readFile} from 'node:fs/promises';
 import {parseEnv} from 'node:util';
 import {Client, Databases, ID, Query} from 'node-appwrite';
 import {v2 as cloudinary} from 'cloudinary';
+import sanitizeHtml from 'sanitize-html';
 
 // Imports the UMPT Digital Library catalog (Parse Server `Book` class) into the
 // Krabben Appwrite store: books + authors, categories, providers, editions and
@@ -64,6 +65,18 @@ const slugify = (value) => String(value ?? '')
 
 const text = (value) => typeof value === 'string' ? value.trim()
   : typeof value === 'number' ? String(value) : '';
+
+/** Strips all markup, keeping paragraph/list breaks as newlines and decoding entities. */
+const richContentToPlainText = (value) =>
+  sanitizeHtml(
+    value.replace(/<\/(p|div|li|h[1-6]|blockquote|ul|ol|tr)>\s*|<br\s*\/?>\s*/gi, '\n'),
+    {allowedTags: [], allowedAttributes: {}}
+  )
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
+
 const fileUrl = (value) => typeof value === 'string' ? value
   : value && typeof value === 'object' && typeof value.url === 'string' ? value.url : '';
 
@@ -189,7 +202,10 @@ for (const record of records) {
 
   const kind = classify(record);
   const authors = Array.isArray(record.authors) ? record.authors.map(text).filter(Boolean) : [];
-  const description = text(record.longDescription) || text(record.description) || text(record.excerpt);
+  const rawDescription = text(record.longDescription) || text(record.description) || text(record.excerpt);
+  const descriptionIsHtml = /<\/?[a-z][^>]*>/i.test(rawDescription);
+  const description = descriptionIsHtml ? richContentToPlainText(rawDescription) : rawDescription;
+  const richDescriptionHtml = descriptionIsHtml ? rawDescription.slice(0, 16000) : '';
   const buyUrl = text(record.buyUrl);
   const coverUrl = fileUrl(record.cover) || fileUrl(record.coverImage) || text(record.coverImage);
   const isbn = text(record.isbn).slice(0, 17);
@@ -215,6 +231,7 @@ for (const record of records) {
       author: (authors.join(', ') || 'UMPT').slice(0, 200),
       format: kind.format,
       description: description.slice(0, 4000) || title,
+      richDescriptionHtml,
       coverFileId: '',
       coverUrl: cloudCover,
       ebookFileId: '',

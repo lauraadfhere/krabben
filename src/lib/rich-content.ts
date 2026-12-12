@@ -45,3 +45,20 @@ export function sanitizeRichContent(
   });
   return sanitized.length <= 16_384 ? sanitized : null;
 }
+
+const htmlTagPattern = /<\/?[a-z][^>]*>/i;
+
+/** True when a text field contains markup that should render as HTML, not literal text. */
+export function looksLikeRichHtml(value: unknown): value is string {
+  return typeof value === 'string' && htmlTagPattern.test(value);
+}
+
+/** Strips all markup, keeping paragraph/list breaks as newlines and decoding entities. */
+export function richContentToPlainText(value: string): string {
+  const withBreaks = value.replace(/<\/(p|div|li|h[1-6]|blockquote|ul|ol|tr)>\s*|<br\s*\/?>\s*/gi, '\n');
+  return sanitizeHtml(withBreaks, {allowedTags: [], allowedAttributes: {}})
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
+}

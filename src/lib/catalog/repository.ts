@@ -21,7 +21,7 @@ import type {
   PublicProviderLink,
   PublicPublisher
 } from '@/lib/catalog/types';
-import {sanitizeRichContent} from '@/lib/rich-content';
+import {looksLikeRichHtml, richContentToPlainText, sanitizeRichContent} from '@/lib/rich-content';
 import {demoBooks} from '@/lib/store/demo-books';
 import {coverImageUrl, parseRetailerLinks, type BookDocument} from '@/lib/store/types';
 
@@ -276,9 +276,12 @@ async function loadSnapshot(): Promise<CatalogSnapshot> {
       formats,
       interiorTypes: [...new Set([...(book.interiorTypes ?? []), ...editions.map((edition) => edition.interiorType ?? '')])].filter(Boolean),
       bindingTypes: [...new Set([...(book.bindingTypes ?? []), ...editions.map((edition) => edition.binding ?? '')])].filter(Boolean),
-      description: book.description,
+      description: looksLikeRichHtml(book.description)
+        ? richContentToPlainText(book.description)
+        : book.description,
       shortDescription: book.shortDescription ?? '',
-      richDescriptionHtml: sanitizeRichContent(book.richDescriptionHtml ?? '') ?? '',
+      richDescriptionHtml: sanitizeRichContent(book.richDescriptionHtml ?? '')
+        ?? (looksLikeRichHtml(book.description) ? sanitizeRichContent(book.description) ?? '' : ''),
       keyFeatures: book.keyFeatures ?? [],
       coverUrl,
       coverAlt: book.coverAlt || `${book.title} cover`,
