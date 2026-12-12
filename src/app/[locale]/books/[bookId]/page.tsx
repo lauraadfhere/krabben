@@ -136,6 +136,7 @@ export default async function BookPage({params}: BookPageProps) {
           browse: t('browse'),
           bookDetails: t('bookDetails'),
           about: t('about'),
+          fromThePublisher: t('fromThePublisher'),
           author: t('author'),
           isbn: t('isbn'),
           pageCount: t('pageCount'),

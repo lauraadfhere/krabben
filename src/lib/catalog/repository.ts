@@ -79,6 +79,7 @@ function demoSnapshot(): CatalogSnapshot {
     description: book.description,
     shortDescription: '',
     richDescriptionHtml: '',
+    aPlusHtml: '',
     keyFeatures: [],
     coverUrl: book.coverUrl ?? '',
     coverAlt: '',
@@ -282,6 +283,7 @@ async function loadSnapshot(): Promise<CatalogSnapshot> {
       shortDescription: book.shortDescription ?? '',
       richDescriptionHtml: sanitizeRichContent(book.richDescriptionHtml ?? '')
         ?? (looksLikeRichHtml(book.description) ? sanitizeRichContent(book.description) ?? '' : ''),
+      aPlusHtml: sanitizeRichContent(book.aPlusHtml ?? '') ?? '',
       keyFeatures: book.keyFeatures ?? [],
       coverUrl,
       coverAlt: book.coverAlt || `${book.title} cover`,

@@ -204,7 +204,8 @@
     "groupsUnavailable": "المجموعات والسلاسل غير متاحة مؤقتًا.",
     "similarBooks": "كتب مشابهة",
     "notebooks": "دفاتر",
-    "bookVideo": "فيديو الكتاب"
+    "bookVideo": "فيديو الكتاب",
+    "fromThePublisher": "من الناشر"
   },
   "BundlePage": {
     "breadcrumb": "مسار التنقل",
@@ -616,7 +617,9 @@
     "exportWorking": "جارٍ تجهيز التصدير…",
     "exportDone": "تم تنزيل التصدير.",
     "exportError": "فشل التصدير. حاول مرة أخرى.",
-    "more": "المزيد"
+    "more": "المزيد",
+    "aPlusContent": "محتوى +A (قسم محسّن على طريز أمازون)",
+    "aPlusContentHint": "محتوى علامة اختياري يظهر في شريط «من الناشر» — عناوين وصور وقوائم ميزات."
   },
   "Media": {
     "eyebrow": "إدارة المتجر",

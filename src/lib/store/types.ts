@@ -32,6 +32,7 @@ export type BookDocument = Models.Document & {
   format: BookFormat;
   description: string;
   richDescriptionHtml?: string;
+  aPlusHtml?: string;
   coverFileId: string;
   coverUrl?: string;
   ebookFileId: string;
@@ -111,6 +112,7 @@ export type CatalogBook = Pick<
   | 'format'
   | 'description'
   | 'richDescriptionHtml'
+  | 'aPlusHtml'
   | 'coverFileId'
   | 'priceMinor'
   | 'currency'

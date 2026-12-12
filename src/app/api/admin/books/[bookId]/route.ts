@@ -30,6 +30,7 @@ export async function PATCH(request: Request, {params}: Params) {
     format?: unknown;
     description?: unknown;
     richDescriptionHtml?: unknown;
+    aPlusHtml?: unknown;
     isbn?: unknown;
     pageCount?: unknown;
     videoUrl?: unknown;
@@ -60,6 +61,7 @@ export async function PATCH(request: Request, {params}: Params) {
     format?: 'ebook' | 'paperback';
     description?: string;
     richDescriptionHtml?: string;
+    aPlusHtml?: string;
     isbn?: string;
     pageCount?: number;
     videoUrl?: string;
@@ -108,6 +110,13 @@ export async function PATCH(request: Request, {params}: Params) {
       return Response.json({error: 'Rich book content must be under 16,384 characters.'}, {status: 400});
     }
     updates.richDescriptionHtml = richDescriptionHtml;
+  }
+  if (input.aPlusHtml !== undefined) {
+    const aPlusHtml = sanitizeRichContent(input.aPlusHtml);
+    if (aPlusHtml === null) {
+      return Response.json({error: 'A+ content must be under 16,384 characters.'}, {status: 400});
+    }
+    updates.aPlusHtml = aPlusHtml;
   }
   if (input.isbn !== undefined) {
     const isbn = typeof input.isbn === 'string' ? input.isbn.trim() : '';

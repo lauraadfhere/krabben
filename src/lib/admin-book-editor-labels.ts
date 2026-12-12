@@ -22,6 +22,8 @@ export async function editorLabels() {
     descriptionRequired: t('bookDescriptionRequired'),
     richDescription: t('bookRichContent'),
     richDescriptionHint: t('bookRichContentHint'),
+    aPlusContent: t('aPlusContent'),
+    aPlusContentHint: t('aPlusContentHint'),
     insertImage: t('insertImage'),
     uploadingImage: t('uploadingImage'),
     editorBold: t('editorBold'),

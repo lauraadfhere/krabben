@@ -204,7 +204,8 @@
     "groupsUnavailable": "Les lots et séries sont temporairement indisponibles.",
     "similarBooks": "Livres similaires",
     "notebooks": "Carnets",
-    "bookVideo": "Vidéo du livre"
+    "bookVideo": "Vidéo du livre",
+    "fromThePublisher": "De l’éditeur"
   },
   "BundlePage": {
     "breadcrumb": "Fil d’Ariane",
@@ -616,7 +617,9 @@
     "exportWorking": "Préparation de l’export…",
     "exportDone": "Export téléchargé.",
     "exportError": "Échec de l’export. Veuillez réessayer.",
-    "more": "Plus"
+    "more": "Plus",
+    "aPlusContent": "Contenu A+ (section enrichie style Amazon)",
+    "aPlusContentHint": "Contenu de marque optionnel affiché dans un bandeau « De l’éditeur » — titres, images, listes d’atouts."
   },
   "Media": {
     "eyebrow": "Administration de la boutique",

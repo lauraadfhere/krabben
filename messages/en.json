@@ -204,7 +204,8 @@
     "groupsUnavailable": "Bundles and series are temporarily unavailable.",
     "similarBooks": "Similar books",
     "notebooks": "Notebooks",
-    "bookVideo": "Book video"
+    "bookVideo": "Book video",
+    "fromThePublisher": "From the publisher"
   },
   "BundlePage": {
     "breadcrumb": "Breadcrumb",
@@ -616,7 +617,9 @@
     "exportWorking": "Preparing export…",
     "exportDone": "Export downloaded.",
     "exportError": "Export failed. Please try again.",
-    "more": "More"
+    "more": "More",
+    "aPlusContent": "A+ content (Amazon-style enhanced section)",
+    "aPlusContentHint": "Optional enhanced brand content shown in a “From the publisher” band — headings, images, feature lists."
   },
   "Media": {
     "eyebrow": "Store administration",

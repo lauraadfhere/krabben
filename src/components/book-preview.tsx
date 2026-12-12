@@ -34,6 +34,7 @@ type BookPreviewProps = {
     browse: string;
     bookDetails: string;
     about: string;
+    fromThePublisher: string;
     author: string;
     isbn: string;
     pageCount: string;
@@ -465,6 +466,16 @@ export function BookPreview({bookId, locale, appwrite, labels, sidebarSlot, cont
                 />
               )}
             </section>
+
+            {book.aPlusHtml && (
+              <section className="book-preview-section book-aplus-section" aria-labelledby="book-aplus-title">
+                <h2 id="book-aplus-title" className="book-aplus-title">{labels.fromThePublisher}</h2>
+                <div
+                  className="book-rich-description book-aplus-content"
+                  dangerouslySetInnerHTML={{__html: book.aPlusHtml}}
+                />
+              </section>
+            )}
 
             <section id="book-details" className="book-preview-section">
               <h2>{labels.bookDetails}</h2>

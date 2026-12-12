@@ -109,6 +109,7 @@ const collections = [
       {type: 'enum', key: 'format', elements: ['ebook', 'paperback'], required: true},
       {type: 'string', key: 'description', size: 4000, required: true},
       {type: 'string', key: 'richDescriptionHtml', size: 16384, required: false},
+      {type: 'string', key: 'aPlusHtml', size: 16384, required: false},
       {type: 'string', key: 'coverFileId', size: 36, required: false},
       {type: 'string', key: 'coverUrl', size: 2048, required: false},
       {type: 'string', key: 'ebookFileId', size: 36, required: false},

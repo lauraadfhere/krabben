@@ -53,6 +53,7 @@ export type PublicProduct = {
   description: string;
   shortDescription: string;
   richDescriptionHtml: string;
+  aPlusHtml: string;
   keyFeatures: string[];
   coverUrl: string;
   coverAlt: string;

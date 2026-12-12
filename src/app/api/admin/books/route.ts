@@ -24,6 +24,7 @@ type BookInput = {
   format?: unknown;
   description?: unknown;
   richDescriptionHtml?: unknown;
+  aPlusHtml?: unknown;
   price?: unknown;
   isbn?: unknown;
   pageCount?: unknown;
@@ -48,6 +49,9 @@ function validateBook(input: BookInput, creatorId: string) {
   const richDescriptionHtml = input.richDescriptionHtml === undefined
     ? ''
     : sanitizeRichContent(input.richDescriptionHtml);
+  const aPlusHtml = input.aPlusHtml === undefined
+    ? ''
+    : sanitizeRichContent(input.aPlusHtml);
   const price = typeof input.price === 'string' ? input.price.trim() : '';
   const language = typeof input.language === 'string' ? input.language.trim() : '';
   const isbn = typeof input.isbn === 'string' ? input.isbn.trim() : '';
@@ -77,6 +81,7 @@ function validateBook(input: BookInput, creatorId: string) {
     !title || title.length > 256 || !author || author.length > 160 ||
     (format !== 'ebook' && format !== 'paperback') ||
     !description || description.length > 4000 || richDescriptionHtml === null ||
+    aPlusHtml === null ||
     !validPrice ||
     !language || language.length > 16 ||
     !Number.isSafeInteger(stockQuantity) || stockQuantity < 0 ||
@@ -109,6 +114,7 @@ function validateBook(input: BookInput, creatorId: string) {
     format: validFormat,
     description,
     richDescriptionHtml,
+    aPlusHtml,
     priceMinor,
     currency: 'EUR',
     isbn,

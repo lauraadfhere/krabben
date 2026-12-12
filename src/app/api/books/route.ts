@@ -7,7 +7,7 @@ import {
 import {parseRetailerLinks} from '@/lib/store/types';
 import {demoBooks} from '@/lib/store/demo-books';
 import type {BookDocument} from '@/lib/store/types';
-import {sanitizeRichContent} from '@/lib/rich-content';
+import {looksLikeRichHtml, richContentToPlainText, sanitizeRichContent} from '@/lib/rich-content';
 import {getRatingSummaries} from '@/lib/catalog/ratings';
 
 export async function GET() {
@@ -31,8 +31,12 @@ export async function GET() {
         title: book.title,
         author: book.author,
         format: book.format,
-        description: book.description,
-        richDescriptionHtml: sanitizeRichContent(book.richDescriptionHtml ?? '') ?? '',
+        description: looksLikeRichHtml(book.description)
+          ? richContentToPlainText(book.description)
+          : book.description,
+        richDescriptionHtml: sanitizeRichContent(book.richDescriptionHtml ?? '')
+          ?? (looksLikeRichHtml(book.description) ? sanitizeRichContent(book.description) ?? '' : ''),
+        aPlusHtml: sanitizeRichContent(book.aPlusHtml ?? '') ?? '',
         coverFileId: book.coverFileId,
         coverUrl: book.coverUrl ?? '',
         priceMinor: book.priceMinor,

@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
-import {FormEvent, useRef, useState} from 'react';
+import {FormEvent, useRef, useState, type RefObject} from 'react';
 import {
   coverImageUrl,
   parseRetailerLinks,
@@ -34,6 +34,8 @@ type Labels = {
   descriptionRequired: string;
   richDescription: string;
   richDescriptionHint: string;
+  aPlusContent: string;
+  aPlusContentHint: string;
   insertImage: string;
   uploadingImage: string;
   editorBold: string;
@@ -139,49 +141,65 @@ function EditorIcon({name}: {name: EditorIconName}) {
   );
 }
 
-export function AdminBookEditor({locale, book, appwrite, labels}: Props) {
-  const router = useRouter();
-  const contentEditorRef = useRef<HTMLDivElement>(null);
-  const contentImageInputRef = useRef<HTMLInputElement>(null);
-  const savedContentRangeRef = useRef<Range | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
-  const [uploadingContentImage, setUploadingContentImage] = useState(false);
-  const [contentLinkUrl, setContentLinkUrl] = useState('');
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
-  const [galleryFileIds, setGalleryFileIds] = useState(book?.galleryFileIds ?? []);
-  const isEditing = Boolean(book);
+type RichToolLabels = Pick<Labels,
+  'editorBold' | 'editorItalic' | 'editorHeading' | 'editorSubheading' |
+  'editorBulletList' | 'editorNumberedList' | 'editorQuote' | 'editorLinkUrl' |
+  'editorInsertLink' | 'insertImage' | 'uploadingImage' | 'fileError'>;
 
-  function rememberContentSelection() {
+function RichTextEditor({
+  id,
+  label,
+  hint,
+  dir,
+  initialHtml,
+  labels,
+  editorRef,
+  onError
+}: {
+  id: string;
+  label: string;
+  hint: string;
+  dir: 'ltr' | 'rtl';
+  initialHtml: string;
+  labels: RichToolLabels;
+  editorRef: RefObject<HTMLDivElement | null>;
+  onError: (message: string) => void;
+}) {
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const savedRangeRef = useRef<Range | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [linkUrl, setLinkUrl] = useState('');
+
+  function rememberSelection() {
     const selection = window.getSelection();
-    if (selection?.rangeCount && contentEditorRef.current?.contains(selection.anchorNode)) {
-      savedContentRangeRef.current = selection.getRangeAt(0).cloneRange();
+    if (selection?.rangeCount && editorRef.current?.contains(selection.anchorNode)) {
+      savedRangeRef.current = selection.getRangeAt(0).cloneRange();
     }
   }
 
-  function runContentCommand(command: string, value?: string) {
-    contentEditorRef.current?.focus();
+  function runCommand(command: string, value?: string) {
+    editorRef.current?.focus();
     const selection = window.getSelection();
-    if (savedContentRangeRef.current && selection) {
+    if (savedRangeRef.current && selection) {
       selection.removeAllRanges();
-      selection.addRange(savedContentRangeRef.current);
+      selection.addRange(savedRangeRef.current);
     }
     document.execCommand(command, false, value);
-    rememberContentSelection();
+    rememberSelection();
   }
 
-  async function insertContentImage(file: File) {
-    setError('');
-    setUploadingContentImage(true);
+  async function insertImage(file: File) {
+    onError('');
+    setUploadingImage(true);
     try {
       const url = await uploadCover(file, labels.fileError);
-      const editor = contentEditorRef.current;
+      const editor = editorRef.current;
       if (!editor) return;
       editor.focus();
       const selection = window.getSelection();
-      if (savedContentRangeRef.current && selection) {
+      if (savedRangeRef.current && selection) {
         selection.removeAllRanges();
-        selection.addRange(savedContentRangeRef.current);
+        selection.addRange(savedRangeRef.current);
       }
       const image = document.createElement('img');
       image.src = url;
@@ -197,13 +215,118 @@ export function AdminBookEditor({locale, book, appwrite, labels}: Props) {
       } else {
         editor.append(image);
       }
-      rememberContentSelection();
+      rememberSelection();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : labels.fileError);
+      onError(caught instanceof Error ? caught.message : labels.fileError);
     } finally {
-      setUploadingContentImage(false);
+      setUploadingImage(false);
     }
   }
+
+  return (
+    <>
+      <label className="admin-rich-editor-label" htmlFor={id}>{label}</label>
+      <small className="form-hint">{hint}</small>
+      <div className="admin-rich-editor-toolbar" role="group" aria-label={label}>
+        <button className="admin-rich-editor-tool" type="button" aria-label={labels.editorBold} title={labels.editorBold} onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand('bold')}>
+          <EditorIcon name="bold" />
+        </button>
+        <button className="admin-rich-editor-tool" type="button" aria-label={labels.editorItalic} title={labels.editorItalic} onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand('italic')}>
+          <EditorIcon name="italic" />
+        </button>
+        <button className="admin-rich-editor-tool" type="button" aria-label={labels.editorHeading} title={labels.editorHeading} onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand('formatBlock', '<h2>')}>
+          <EditorIcon name="heading2" />
+        </button>
+        <button className="admin-rich-editor-tool" type="button" aria-label={labels.editorSubheading} title={labels.editorSubheading} onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand('formatBlock', '<h3>')}>
+          <EditorIcon name="heading3" />
+        </button>
+        <button className="admin-rich-editor-tool" type="button" aria-label={labels.editorBulletList} title={labels.editorBulletList} onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand('insertUnorderedList')}>
+          <EditorIcon name="bulletList" />
+        </button>
+        <button className="admin-rich-editor-tool" type="button" aria-label={labels.editorNumberedList} title={labels.editorNumberedList} onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand('insertOrderedList')}>
+          <EditorIcon name="numberedList" />
+        </button>
+        <button className="admin-rich-editor-tool" type="button" aria-label={labels.editorQuote} title={labels.editorQuote} onMouseDown={(event) => event.preventDefault()} onClick={() => runCommand('formatBlock', '<blockquote>')}>
+          <EditorIcon name="quote" />
+        </button>
+        <label className="admin-rich-editor-link">
+          <span className="visually-hidden">{labels.editorLinkUrl}</span>
+          <input
+            type="url"
+            value={linkUrl}
+            onChange={(event) => setLinkUrl(event.target.value)}
+            placeholder={labels.editorLinkUrl}
+          />
+        </label>
+        <button
+          className="admin-rich-editor-tool"
+          type="button"
+          aria-label={labels.editorInsertLink}
+          title={labels.editorInsertLink}
+          disabled={!linkUrl.trim()}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => {
+            if (!linkUrl.trim()) return;
+            runCommand('createLink', linkUrl);
+            setLinkUrl('');
+          }}
+        >
+          <EditorIcon name="link" />
+        </button>
+        <button
+          className="admin-rich-editor-tool"
+          type="button"
+          disabled={uploadingImage}
+          aria-label={uploadingImage ? labels.uploadingImage : labels.insertImage}
+          title={uploadingImage ? labels.uploadingImage : labels.insertImage}
+          onMouseDown={(event) => {
+            rememberSelection();
+            event.preventDefault();
+          }}
+          onClick={() => imageInputRef.current?.click()}
+        >
+          <EditorIcon name="image" />
+        </button>
+        <input
+          ref={imageInputRef}
+          className="visually-hidden"
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/gif"
+          onChange={(event) => {
+            const file = event.currentTarget.files?.[0];
+            if (file) void insertImage(file);
+            event.currentTarget.value = '';
+          }}
+        />
+      </div>
+      <div
+        id={id}
+        ref={editorRef}
+        className="admin-rich-editor-canvas"
+        contentEditable
+        suppressContentEditableWarning
+        role="textbox"
+        aria-multiline="true"
+        aria-placeholder={hint}
+        dir={dir}
+        dangerouslySetInnerHTML={{__html: initialHtml}}
+        onInput={rememberSelection}
+        onKeyUp={rememberSelection}
+        onMouseUp={rememberSelection}
+      />
+    </>
+  );
+}
+
+export function AdminBookEditor({locale, book, appwrite, labels}: Props) {
+  const router = useRouter();
+  const contentEditorRef = useRef<HTMLDivElement>(null);
+  const aPlusEditorRef = useRef<HTMLDivElement>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [galleryFileIds, setGalleryFileIds] = useState(book?.galleryFileIds ?? []);
+  const isEditing = Boolean(book);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -238,6 +361,7 @@ export function AdminBookEditor({locale, book, appwrite, labels}: Props) {
       for (const file of galleryFiles) uploadedGalleryIds.push(await uploadFile(file, 'cover', labels.fileError));
       const retailerLinks = parseRetailerLinkLines(String(data.get('retailerLinks') ?? ''));
       const richDescriptionHtml = contentEditorRef.current?.innerHTML ?? '';
+      const aPlusHtml = aPlusEditorRef.current?.innerHTML ?? '';
       const description = String(data.get('description') ?? '').trim() ||
         (contentEditorRef.current?.innerText ?? '').replace(/\s+/g, ' ').trim();
       if (!description || description.length > 4000) {
@@ -249,6 +373,7 @@ export function AdminBookEditor({locale, book, appwrite, labels}: Props) {
         format: data.get('format'),
         description,
         richDescriptionHtml,
+        aPlusHtml,
         price: data.get('price'),
         priceMinor: Math.round(Number(data.get('price') || 0) * 100),
         isbn: data.get('isbn'),
@@ -380,94 +505,27 @@ export function AdminBookEditor({locale, book, appwrite, labels}: Props) {
             <textarea name="description" rows={5} maxLength={4000} defaultValue={book?.description ?? ''} />
           </label>
           <div className="wide-field admin-rich-editor admin-book-rich-editor">
-            <label className="admin-rich-editor-label" htmlFor="book-rich-content">{labels.richDescription}</label>
-            <small className="form-hint">{labels.richDescriptionHint}</small>
-            <div className="admin-rich-editor-toolbar" role="group" aria-label={labels.richDescription}>
-              <button className="admin-rich-editor-tool" type="button" aria-label={labels.editorBold} title={labels.editorBold} onMouseDown={(event) => event.preventDefault()} onClick={() => runContentCommand('bold')}>
-                <EditorIcon name="bold" />
-              </button>
-              <button className="admin-rich-editor-tool" type="button" aria-label={labels.editorItalic} title={labels.editorItalic} onMouseDown={(event) => event.preventDefault()} onClick={() => runContentCommand('italic')}>
-                <EditorIcon name="italic" />
-              </button>
-              <button className="admin-rich-editor-tool" type="button" aria-label={labels.editorHeading} title={labels.editorHeading} onMouseDown={(event) => event.preventDefault()} onClick={() => runContentCommand('formatBlock', '<h2>')}>
-                <EditorIcon name="heading2" />
-              </button>
-              <button className="admin-rich-editor-tool" type="button" aria-label={labels.editorSubheading} title={labels.editorSubheading} onMouseDown={(event) => event.preventDefault()} onClick={() => runContentCommand('formatBlock', '<h3>')}>
-                <EditorIcon name="heading3" />
-              </button>
-              <button className="admin-rich-editor-tool" type="button" aria-label={labels.editorBulletList} title={labels.editorBulletList} onMouseDown={(event) => event.preventDefault()} onClick={() => runContentCommand('insertUnorderedList')}>
-                <EditorIcon name="bulletList" />
-              </button>
-              <button className="admin-rich-editor-tool" type="button" aria-label={labels.editorNumberedList} title={labels.editorNumberedList} onMouseDown={(event) => event.preventDefault()} onClick={() => runContentCommand('insertOrderedList')}>
-                <EditorIcon name="numberedList" />
-              </button>
-              <button className="admin-rich-editor-tool" type="button" aria-label={labels.editorQuote} title={labels.editorQuote} onMouseDown={(event) => event.preventDefault()} onClick={() => runContentCommand('formatBlock', '<blockquote>')}>
-                <EditorIcon name="quote" />
-              </button>
-              <label className="admin-rich-editor-link">
-                <span className="visually-hidden">{labels.editorLinkUrl}</span>
-                <input
-                  type="url"
-                  value={contentLinkUrl}
-                  onChange={(event) => setContentLinkUrl(event.target.value)}
-                  placeholder={labels.editorLinkUrl}
-                />
-              </label>
-              <button
-                className="admin-rich-editor-tool"
-                type="button"
-                aria-label={labels.editorInsertLink}
-                title={labels.editorInsertLink}
-                disabled={!contentLinkUrl.trim()}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => {
-                  if (!contentLinkUrl.trim()) return;
-                  runContentCommand('createLink', contentLinkUrl);
-                  setContentLinkUrl('');
-                }}
-              >
-                <EditorIcon name="link" />
-              </button>
-              <button
-                className="admin-rich-editor-tool"
-                type="button"
-                disabled={uploadingContentImage}
-                aria-label={uploadingContentImage ? labels.uploadingImage : labels.insertImage}
-                title={uploadingContentImage ? labels.uploadingImage : labels.insertImage}
-                onMouseDown={(event) => {
-                  rememberContentSelection();
-                  event.preventDefault();
-                }}
-                onClick={() => contentImageInputRef.current?.click()}
-              >
-                <EditorIcon name="image" />
-              </button>
-              <input
-                ref={contentImageInputRef}
-                className="visually-hidden"
-                type="file"
-                accept="image/png,image/jpeg,image/webp,image/gif"
-                onChange={(event) => {
-                  const file = event.currentTarget.files?.[0];
-                  if (file) void insertContentImage(file);
-                  event.currentTarget.value = '';
-                }}
-              />
-            </div>
-            <div
+            <RichTextEditor
               id="book-rich-content"
-              ref={contentEditorRef}
-              className="admin-rich-editor-canvas"
-              contentEditable
-              suppressContentEditableWarning
-              role="textbox"
-              aria-multiline="true"
-              aria-placeholder={labels.richDescriptionHint}
+              label={labels.richDescription}
+              hint={labels.richDescriptionHint}
               dir={locale === 'ar' ? 'rtl' : 'ltr'}
-              dangerouslySetInnerHTML={{__html: book?.richDescriptionHtml ?? ''}}
-              onInput={rememberContentSelection}
-              onKeyUp={rememberContentSelection}
-              onMouseUp={rememberContentSelection}
+              initialHtml={book?.richDescriptionHtml ?? ''}
+              labels={labels}
+              editorRef={contentEditorRef}
+              onError={setError}
+            />
+          </div>
+          <div className="wide-field admin-rich-editor admin-book-rich-editor">
+            <RichTextEditor
+              id="book-aplus-content"
+              label={labels.aPlusContent}
+              hint={labels.aPlusContentHint}
+              dir={locale === 'ar' ? 'rtl' : 'ltr'}
+              initialHtml={book?.aPlusHtml ?? ''}
+              labels={labels}
+              editorRef={aPlusEditorRef}
+              onError={setError}
             />
           </div>
           <label className="wide-field">
@@ -532,7 +590,7 @@ export function AdminBookEditor({locale, book, appwrite, labels}: Props) {
             ))}
           </div>
         )}
-        <button className="portal-primary-button form-submit" disabled={isSaving || uploadingContentImage} type="submit">
+        <button className="portal-primary-button form-submit" disabled={isSaving} type="submit">
           {isSaving ? labels.savingBook : labels.saveBook}
         </button>
       </form>

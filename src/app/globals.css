@@ -512,11 +512,11 @@ a {
 
 .notebook-hero-copy h1 {
   max-width: 620px;
-  font-family: inherit;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   font-size: clamp(2.25rem, 4vw, 3.5rem);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 0.96;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
 }
 
 .notebook-hero-copy h1 span {
@@ -524,6 +524,7 @@ a {
   width: fit-content;
   margin-top: 0.12em;
   color: #3f3300;
+  font-style: italic;
 }
 
 .notebook-hero-description {
@@ -1696,6 +1697,67 @@ html[dir="rtl"] .home-faq-list details > p {
 .book-preview-section {
   margin-top: 1.7rem;
   scroll-margin-top: 1rem;
+}
+
+.book-aplus-section {
+  margin-top: 2.4rem;
+  padding-top: 1.9rem;
+  border-top: 1px solid #dedacc;
+}
+
+.book-aplus-title {
+  margin-bottom: 1.2rem;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: 1.4rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.book-aplus-content {
+  max-width: 780px;
+  margin-inline: auto;
+}
+
+.book-aplus-content h2,
+.book-aplus-content h3,
+.book-aplus-content h4 {
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+.book-aplus-content img {
+  width: 100%;
+  border-radius: 0.6rem;
+  box-shadow: 0 8px 22px rgba(20, 18, 12, 0.1);
+}
+
+.book-aplus-content figure {
+  margin: 0;
+}
+
+.book-aplus-content figcaption {
+  margin-top: 0.45rem;
+  color: #6d675c;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.book-aplus-content blockquote {
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 0.9rem 1.4rem;
+  border: 0;
+  border-block: 1px solid #dedacc;
+  color: #4a4436;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: 1.05rem;
+  font-style: italic;
+  line-height: 1.6;
+  text-align: center;
 }
 
 .book-preview-section h2 {
