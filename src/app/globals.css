@@ -6230,3 +6230,124 @@ body {
   border: 1px solid #e3ddcd;
   text-align: start;
 }
+
+/* ==== Editorial spotlight (50/50 feature module) ==== */
+
+.editorial-spotlight {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(1.8rem, 4vw, 3.4rem);
+  align-items: center;
+  margin-top: 2.6rem;
+  margin-bottom: 1rem;
+}
+
+.editorial-spotlight-media {
+  display: block;
+  border-radius: 0.35rem;
+  overflow: hidden;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.29), 0 18px 40px -18px rgba(0, 0, 0, 0.4);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.editorial-spotlight-media:hover,
+.editorial-spotlight-media:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3), 0 26px 52px -18px rgba(0, 0, 0, 0.45);
+}
+
+.editorial-spotlight-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 11 / 8;
+  object-fit: cover;
+}
+
+.editorial-spotlight-media .book-cover-fallback {
+  aspect-ratio: 11 / 8;
+}
+
+.editorial-spotlight-text {
+  display: grid;
+  gap: 0.65rem;
+  justify-items: start;
+}
+
+.editorial-spotlight-eyebrow {
+  color: #8a8272;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.editorial-spotlight-text h2 {
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.editorial-spotlight-author {
+  color: #5e5a4e;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.editorial-spotlight-copy {
+  color: #48443d;
+  font-size: 1rem;
+  letter-spacing: -0.008em;
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+}
+
+.editorial-spotlight-cta {
+  display: inline-block;
+  margin-top: 0.4rem;
+  padding: 0.62rem 1.35rem;
+  border-radius: 0.2rem;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.29);
+  transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.editorial-spotlight-cta:hover,
+.editorial-spotlight-cta:focus-visible {
+  background: #000;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.32);
+}
+
+@media (max-width: 720px) {
+  .editorial-spotlight {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ==== Reference-inspired tightening ==== */
+
+.trending-section h2,
+.home-discovery-heading h2,
+.storefront-hero h1 {
+  letter-spacing: -0.028em;
+}
+
+.trending-section p,
+.home-discovery-card p,
+.editorial-spotlight-copy {
+  text-rendering: optimizeLegibility;
+}
+
+.book-card:hover .book-cover img {
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.29), 0 16px 30px rgba(0, 0, 0, 0.36);
+}
+
+.home-discovery-card {
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.12), 0 14px 30px -20px rgba(0, 0, 0, 0.3);
+}

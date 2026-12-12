@@ -91,7 +91,9 @@
     "categoriesLink": "الفئات",
     "publishersLink": "الناشرون",
     "authorsLink": "المؤلفون",
-    "aboutLink": "عن كتب كرابن"
+    "aboutLink": "عن كتب كرابن",
+    "spotlightEyebrow": "اختيار المحرر",
+    "readMore": "اقرأ المزيد"
   },
   "Books": {
     "title": "تصفح المجموعة",

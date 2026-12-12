@@ -91,7 +91,9 @@
     "categoriesLink": "Catégories",
     "publishersLink": "Éditeurs",
     "authorsLink": "Auteurs",
-    "aboutLink": "À propos de Krabben Books"
+    "aboutLink": "À propos de Krabben Books",
+    "spotlightEyebrow": "Sélection de l’éditeur",
+    "readMore": "Lire la suite"
   },
   "Books": {
     "title": "Explorez notre collection",

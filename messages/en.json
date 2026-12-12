@@ -91,7 +91,9 @@
     "categoriesLink": "Categories",
     "publishersLink": "Publishers",
     "authorsLink": "Authors",
-    "aboutLink": "About Krabben Books"
+    "aboutLink": "About Krabben Books",
+    "spotlightEyebrow": "Featured pick",
+    "readMore": "Read more"
   },
   "Books": {
     "title": "Explore the collection",
