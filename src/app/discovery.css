@@ -54,7 +54,7 @@
 .profile-heading h1,
 .collection-hero h1,
 .guide-article h1 {
-  font-family: var(--font-display), Georgia, "Times New Roman", serif;
+  font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(1.75rem, 3.2vw, 2.6rem);
   line-height: 1.15;
   letter-spacing: -0.01em;
@@ -1861,7 +1861,7 @@
 .sample-reader-content h2,
 .sample-reader-content h3 {
   break-after: avoid;
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  font-family: Arial, Helvetica, sans-serif;
   font-weight: 400;
   line-height: 1.25;
   text-align: center;

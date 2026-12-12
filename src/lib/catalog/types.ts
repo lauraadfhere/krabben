@@ -94,6 +94,7 @@ export type PublicAuthor = {
   slug: string;
   name: string;
   biography: string;
+  biographyHtml: string;
   portraitUrl: string;
   websiteUrl: string;
   socialLinks: string[];
@@ -125,6 +126,7 @@ export type PublicCategory = {
   name: string;
   kind: string;
   description: string;
+  descriptionHtml: string;
   parentId: string;
   imageUrl: string;
   sortOrder: number;
@@ -138,6 +140,7 @@ export type PublicCollection = {
   slug: string;
   title: string;
   description: string;
+  descriptionHtml: string;
   introHtml: string;
   heroImageUrl: string;
   productIds: string[];

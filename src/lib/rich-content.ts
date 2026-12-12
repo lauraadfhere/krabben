@@ -55,6 +55,15 @@ export function sanitizeRichContent(
 
 const htmlTagPattern = /<\/?[a-z][^>]*>/i;
 
+/** Renders a rich-or-plain text field as safe HTML (legacy plain text gets escaped, newlines kept). */
+export function richFieldToHtml(value: string | undefined | null, maxLength = 16_384): string {
+  if (!value) return '';
+  if (looksLikeRichHtml(value)) return sanitizeRichContent(value, {maxLength}) ?? '';
+  return (value as string)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/\n+/g, '<br/>');
+}
+
 /** True when a text field contains markup that should render as HTML, not literal text. */
 export function looksLikeRichHtml(value: unknown): value is string {
   return typeof value === 'string' && htmlTagPattern.test(value);

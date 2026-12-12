@@ -21,7 +21,7 @@ import type {
   PublicProviderLink,
   PublicPublisher
 } from '@/lib/catalog/types';
-import {looksLikeRichHtml, richContentToPlainText, sanitizeRichContent} from '@/lib/rich-content';
+import {looksLikeRichHtml, richContentToPlainText, richFieldToHtml, sanitizeRichContent} from '@/lib/rich-content';
 import {demoBooks} from '@/lib/store/demo-books';
 import {coverImageUrl, parseRetailerLinks, type BookDocument} from '@/lib/store/types';
 
@@ -143,7 +143,8 @@ async function loadSnapshot(): Promise<CatalogSnapshot> {
     id: doc.$id,
     slug: str(doc.slug),
     name: str(doc.name),
-    biography: str(doc.biography),
+    biography: looksLikeRichHtml(doc.biography) ? richContentToPlainText(str(doc.biography)) : str(doc.biography),
+    biographyHtml: richFieldToHtml(str(doc.biography), 20000),
     portraitUrl: str(doc.portraitUrl),
     websiteUrl: str(doc.websiteUrl),
     socialLinks: list(doc.socialLinks),
@@ -172,7 +173,8 @@ async function loadSnapshot(): Promise<CatalogSnapshot> {
     slug: str(doc.slug),
     name: str(doc.name),
     kind: str(doc.kind) || 'subject',
-    description: str(doc.description),
+    description: looksLikeRichHtml(doc.description) ? richContentToPlainText(str(doc.description)) : str(doc.description),
+    descriptionHtml: richFieldToHtml(str(doc.description), 20000),
     parentId: str(doc.parentId),
     imageUrl: str(doc.imageUrl),
     sortOrder: num(doc.sortOrder) ?? 0,
@@ -329,7 +331,8 @@ async function loadSnapshot(): Promise<CatalogSnapshot> {
       id: doc.$id,
       slug: str(doc.slug),
       title: str(doc.title),
-      description: str(doc.description),
+      description: looksLikeRichHtml(doc.description) ? richContentToPlainText(str(doc.description)) : str(doc.description),
+      descriptionHtml: richFieldToHtml(str(doc.description), 20000),
       introHtml: sanitizeRichContent(str(doc.introHtml), {maxLength: 20000}) ?? '',
       heroImageUrl: str(doc.heroImageUrl),
       productIds: list(doc.bookIds).filter((id) => productIds.has(id)),

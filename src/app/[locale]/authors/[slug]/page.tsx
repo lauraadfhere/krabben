@@ -63,7 +63,9 @@ export default async function AuthorPage({params}: PageProps) {
           <div>
             <p className="portal-eyebrow">{t('author')}</p>
             <h1>{author.name}</h1>
-            {author.biography && <p className="profile-bio">{author.biography}</p>}
+            {author.biographyHtml
+              ? <div className="profile-bio policy-rich-content" dangerouslySetInnerHTML={{__html: author.biographyHtml}} />
+              : author.biography && <p className="profile-bio">{author.biography}</p>}
             {(author.websiteUrl || author.socialLinks.length > 0) && (
               <ul className="profile-links">
                 {author.websiteUrl && <li><a href={author.websiteUrl} rel="noopener noreferrer" target="_blank">{t('website')}</a></li>}

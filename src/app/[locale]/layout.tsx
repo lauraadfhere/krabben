@@ -1,5 +1,4 @@
 import type {Metadata} from 'next';
-import {Fraunces, Inter} from 'next/font/google';
 import {hasLocale} from 'next-intl';
 import {NextIntlClientProvider} from 'next-intl';
 import {getTranslations, setRequestLocale} from 'next-intl/server';
@@ -14,9 +13,6 @@ import {SITE_URL} from '@/lib/seo';
 import {getStoreLogoUrl} from '@/lib/site-branding';
 import '../globals.css';
 import '../discovery.css';
-
-const fontSans = Inter({subsets: ['latin'], variable: '--font-sans', display: 'swap'});
-const fontDisplay = Fraunces({subsets: ['latin'], variable: '--font-display', display: 'swap'});
 
 type LocaleLayoutProps = Readonly<{
   children: React.ReactNode;
@@ -88,7 +84,7 @@ export default async function LocaleLayout({
   const cookies = await getTranslations({locale, namespace: 'CookieConsent'});
 
   return (
-    <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} className={`${fontSans.variable} ${fontDisplay.variable}`}>
+    <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
       <body id="top">
         <NextIntlClientProvider>
           <CurrencyProvider>

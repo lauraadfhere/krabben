@@ -62,7 +62,9 @@ export default async function CollectionPage({params}: PageProps) {
           <div>
             {collection.sponsored && <p className="catalog-sponsored">{t('sponsoredCollection')}</p>}
             <h1>{collection.title}</h1>
-            {collection.description && <p>{collection.description}</p>}
+            {collection.descriptionHtml
+              ? <div className="policy-rich-content" dangerouslySetInnerHTML={{__html: collection.descriptionHtml}} />
+              : collection.description && <p>{collection.description}</p>}
           </div>
         </header>
         {collection.introHtml && (

@@ -192,7 +192,7 @@ export const catalogEntities: Record<EntityKey, EntityDef> = {
     fields: [
       {key: 'name', type: 'text', required: true, max: 160, table: true},
       {key: 'slug', type: 'slug', required: true, max: 160, slugFrom: 'name', table: true},
-      {key: 'biography', type: 'textarea', max: 5000},
+      {key: 'biography', type: 'html', max: 20000},
       {key: 'portraitUrl', type: 'image'},
       {key: 'websiteUrl', type: 'url'},
       {key: 'socialLinks', type: 'list', maxItems: 6, itemPattern: 'url', max: 2048},
@@ -257,7 +257,7 @@ export const catalogEntities: Record<EntityKey, EntityDef> = {
         default: 'subject',
         table: true
       },
-      {key: 'description', type: 'textarea', max: 2000},
+      {key: 'description', type: 'html', max: 20000},
       {key: 'parentId', type: 'ref', ref: 'categories'},
       {key: 'imageUrl', type: 'image'},
       sortOrderField,
@@ -393,7 +393,7 @@ export const catalogEntities: Record<EntityKey, EntityDef> = {
     fields: [
       {key: 'title', type: 'text', required: true, max: 200, table: true},
       {key: 'slug', type: 'slug', required: true, max: 160, slugFrom: 'title', table: true},
-      {key: 'description', type: 'textarea', max: 1000},
+      {key: 'description', type: 'html', max: 20000},
       {key: 'introHtml', type: 'html', max: 20000},
       {key: 'heroImageUrl', type: 'image'},
       {key: 'bookIds', type: 'refs', ref: 'books', maxItems: 60},

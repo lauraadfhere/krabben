@@ -69,7 +69,9 @@ export default async function CategoryPage({params, searchParams}: PageProps) {
           )}
           <div>
             <h1>{category.name}</h1>
-            {category.description && <p>{category.description}</p>}
+            {category.descriptionHtml
+              ? <div className="policy-rich-content" dangerouslySetInnerHTML={{__html: category.descriptionHtml}} />
+              : category.description && <p>{category.description}</p>}
           </div>
         </header>
         {children.length > 0 && (
